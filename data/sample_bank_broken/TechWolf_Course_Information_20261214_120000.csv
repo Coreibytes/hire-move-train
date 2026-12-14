@@ -1,0 +1,13 @@
+course_id,course_title,source,course_description,course_active,course_duration
+C01,Introduction to Investment Products,Learning platform,"Covers mutual funds, ETFs, annuities and managed accounts, how to recommend investments to clients based on goals and risk tolerance, and how to educate clients on financial planning topics such as diversification.",true,6h
+C02,Financial Planning Fundamentals,Learning platform,"How to assess the financial status of clients from a full picture of income, assets and debts, interpret financial information for clients in plain language, and advise clients on financial matters within policy.",true,12h
+C03,SIE Exam Preparation,Vendor,"Prepares for the Securities Industry Essentials exam: markets, products, regulation, and how to analyze market conditions or trends that affect client portfolios.",true,30h
+C04,Series 7 Exam Preparation,Vendor,"Prepares for the General Securities Representative exam, including suitability and how to recommend investments to clients.",true,80h
+C05,Series 66 Exam Preparation,Vendor,"Prepares for the Uniform Combined State Law exam, including the fiduciary duty to advise clients on financial matters in their interest.",true,50h
+C06,Client Discovery Conversations,Learning platform,"Practice interviewing clients to gather financial information, uncover goals, and develop business relationships that lead to referrals.",true,4h
+C07,Retirement and Tax-Aware Planning,Learning platform,"Identify strategic investment opportunities within retirement accounts, and educate clients on financial planning topics such as required distributions and Roth conversions.",true,8h
+C08,Teller Operations and Cash Controls,Learning platform,"Cash handling, dual control, counterfeit detection and end-of-day balancing.",true,8h
+C09,Consumer Lending Basics,Learning platform,"Loan products, how to compute debt repayment schedules, and the application process.",true,6h
+C10,Anti-Money-Laundering Annual Training,Compliance,"Annual regulatory training on suspicious activity, reporting and record keeping.",true,2h
+C11,Wealth Platform Onboarding,Learning platform,Using the advisory platform to implement financial decisions in client accounts and prepare financial documents and reports for client reviews.,true,5h
+C12,Branch Leadership Essentials,Learning platform,"Coaching, scheduling, goal setting and handling customer escalations as a branch leader.",true,10h

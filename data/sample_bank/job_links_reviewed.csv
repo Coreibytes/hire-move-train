@@ -1,0 +1,23 @@
+job_id,job_title,onet_code,onet_title,decided_by,note
+J001,Teller,43-3071.00,Tellers,reviewer (sample),Reported title and model agree.
+J002,Senior Teller,43-3071.00,Tellers,reviewer (sample),Model's first pick; no reported title. Lead role but the same occupation.
+J003,Personal Banker,41-3031.00,"Securities, Commodities, and Financial Services Sales Agents",reviewer (sample),O*NET files Personal Banker under both 41-3031.00 and 43-4141.00 (New Accounts Clerks); model's first pick was Tellers. Chose 41-3031.00 because the bank's description includes recommending investment products. This choice moves every banker in the answer; the alternative is shown on the page.
+J004,Relationship Banker,41-3031.00,"Securities, Commodities, and Financial Services Sales Agents",reviewer (sample),Reported under New Accounts Clerks; model split between Tellers, Loan Officers and Advisors. Chose 41-3031.00: affluent portfolio, licensing preferred.
+J005,New Accounts Representative,43-4141.00,New Accounts Clerks,reviewer (sample),Reported title and model agree.
+J006,Customer Service Representative,43-4051.00,Customer Service Representatives,reviewer (sample),Model's first pick (0.80).
+J007,Loan Officer,13-2072.00,Loan Officers,reviewer (sample),Reported title and model agree (0.96).
+J008,Mortgage Loan Originator,13-2072.00,Loan Officers,reviewer (sample),Model's first pick (0.83); no reported title.
+J009,Loan Processor,43-4131.00,Loan Interviewers and Clerks,reviewer (sample),Reported title and model agree.
+J010,Credit Analyst,13-2041.00,Credit Analysts,reviewer (sample),Reported title and model agree (0.98).
+J011,Credit Counselor,13-2071.00,Credit Counselors,reviewer (sample),Model's first pick (0.95).
+J012,Financial Advisor,13-2052.00,Personal Financial Advisors,reviewer (sample),Reported under both 13-2052.00 and 41-3031.00; this is the target seat and the bank's description is advisory, so 13-2052.00.
+J013,Associate Financial Advisor,13-2052.00,Personal Financial Advisors,reviewer (sample),Model's first pick (0.78). Same occupation as the target; associates count as near with activities partly shown.
+J014,Investment Representative,41-3031.00,"Securities, Commodities, and Financial Services Sales Agents",reviewer (sample),Reported title 41-3031.00; model's first pick was Investment Fund Managers, rejected: the job takes orders, it does not run a fund.
+J015,Insurance Agent,41-3021.00,Insurance Sales Agents,reviewer (sample),Reported title and model agree.
+J016,Branch Manager,11-3031.00,Financial Managers,reviewer (sample),Reported title 11-3031.00 (O*NET lists Branch Manager under Financial Managers); model's picks were Sales Managers and Chief Executives, rejected.
+J017,Financial Analyst,13-2051.00,Financial and Investment Analysts,reviewer (sample),Reported title and model agree.
+J018,Treasury Analyst,13-2051.00,Financial and Investment Analysts,reviewer (sample),Model sent it to Credit Analysts (0.69) and Treasurers and Controllers (0.69); neither fits an analyst role. Chose 13-2051.00.
+J019,Compliance Analyst,13-1041.00,Compliance Officers,reviewer (sample),Model's first pick (0.87); reported title points to Financial Examiners, rejected: the bank's role is internal monitoring.
+J020,Software Engineer,15-1252.00,Software Developers,reviewer (sample),Reported title and model agree.
+J021,Financial Manager,11-3031.00,Financial Managers,reviewer (sample),Model's first pick (0.95).
+J022,Wealth Client Service Associate,43-4011.00,Brokerage Clerks,reviewer (sample),Model's first pick (0.55), low score; the description (paperwork, money movement) fits Brokerage Clerks.

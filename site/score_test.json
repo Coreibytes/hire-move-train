@@ -1,0 +1,62 @@
+{
+ "targets": 923,
+ "measure": "O*NET's ten closest found in the score's top ten, mean over all targets",
+ "results": {
+  "activities, exact wording": 3.5,
+  "activities, same O*NET group": 2.95,
+  "JobBERT-v2 on titles only": 4.65,
+  "all three combined": 4.11
+ },
+ "advisor_top8": {
+  "activities, exact wording": [
+   "Loan Officers",
+   "Credit Counselors",
+   "Financial and Investment Analysts",
+   "Credit Analysts",
+   "Agents and Business Managers of Artists, Performers, and Athletes",
+   "Financial Risk Specialists",
+   "Tax Preparers",
+   "Claims Adjusters, Examiners, and Investigators"
+  ],
+  "activities, same O*NET group": [
+   "Loan Officers",
+   "Credit Counselors",
+   "Claims Adjusters, Examiners, and Investigators",
+   "Securities, Commodities, and Financial Services Sales Agents",
+   "Financial and Investment Analysts",
+   "Social and Community Service Managers",
+   "Credit Analysts",
+   "Advertising and Promotions Managers"
+  ],
+  "JobBERT-v2 on titles only": [
+   "Financial Managers",
+   "Insurance Sales Agents",
+   "Financial Risk Specialists",
+   "Credit Counselors",
+   "Personal Care Aides",
+   "Loan Officers",
+   "Investment Fund Managers",
+   "Securities, Commodities, and Financial Services Sales Agents"
+  ],
+  "all three combined": [
+   "Loan Officers",
+   "Credit Counselors",
+   "Financial and Investment Analysts",
+   "Credit Analysts",
+   "Financial Risk Specialists",
+   "Claims Adjusters, Examiners, and Investigators",
+   "Securities, Commodities, and Financial Services Sales Agents",
+   "Agents and Business Managers of Artists, Performers, and Athletes"
+  ]
+ },
+ "advisor_onet_top8": [
+  "Financial and Investment Analysts",
+  "Credit Counselors",
+  "Securities, Commodities, and Financial Services Sales Agents",
+  "Investment Fund Managers",
+  "Financial Risk Specialists",
+  "Loan Officers",
+  "Accountants and Auditors",
+  "Financial Managers"
+ ]
+}

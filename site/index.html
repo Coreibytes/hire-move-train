@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hire, move or train? A practice client engagement on public data</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="banner">Unofficial practice model built by Habib Ferdous. Not affiliated with TechWolf. The bank, its people (IDs only) and its costs are invented; O*NET, BLS and the JobBERT-v2 model are real.</div>
+<header>
+  <h1>Hire, move or train?</h1>
+  <div class="sub" id="subtitle">Loading the sample bank…</div>
+</header>
+<main>
+<section id="ask-section">
+  <h2>1. The question</h2>
+  <div class="ask" id="ask"></div>
+</section>
+<section id="answer-section">
+  <h2>2. The answer</h2>
+  <div class="answer" id="answer">…</div>
+  <div class="sub-answer" id="sub-answer"></div>
+  <p class="noprint" style="margin-top:14px"><button id="deck-btn">Open the seven-slide deck for these settings</button> <button class="secondary" id="reset-btn">Reset to the bank's figures</button></p>
+</section>
+<section id="evidence-section">
+  <h2>3. The evidence</h2>
+  <p>Each step of the run with its row counts and sources. Open a step to see the rows behind the number.</p>
+  <div id="evidence"></div>
+</section>
+<section id="cannot-section">
+  <h2>4. What this answer cannot tell you</h2>
+  <ul class="plain" id="cannot"></ul>
+</section>
+<section id="score-section">
+  <h2>5. How do you know a match is right? The score test</h2>
+  <p>Before trusting any closeness score, each one was tested against O*NET's own expert-reviewed list of related occupations. None reproduces it, so the run uses O*NET's list for <em>near</em> and uses scores only to suggest links.</p>
+  <div id="score"></div>
+</section>
+<section id="enterprise-section">
+  <h2>6. What is real, what stands in, and how this becomes enterprise grade</h2>
+  <div id="enterprise"></div>
+</section>
+<section id="feedback-section">
+  <h2>7. Where I would want your feedback</h2>
+  <ul class="plain">
+    <li>The link step. Would a solutions consultant at TechWolf treat the job-to-occupation link as a one-time reviewed table, or is that what the product's skill inference replaces entirely?</li>
+    <li>The release cap. Is a per-job cap how an HR lead would state the constraint, or do they think in terms of branch coverage and dates?</li>
+    <li>The integration design (file route for a bank on Oracle). What would you ask the bank's data team first that I did not?</li>
+    <li>The deck. Is seven slides at one sentence each the right altitude for a CHRO, or would you cut to five?</li>
+    <li>The honest limits box. Is there a limit a customer would raise that I missed?</li>
+  </ul>
+</section>
+<section>
+  <h2>8. Documents and code</h2>
+  <ul class="plain">
+    <li><a href="https://github.com/Coreibytes/hire-move-train" target="_blank" rel="noopener">Repository</a>: data files in TechWolf's published formats, the door check, the link review, the decision run, the tests and this page.</li>
+    <li><a href="https://github.com/Coreibytes/hire-move-train/blob/main/docs/system_map.md" target="_blank" rel="noopener">System map</a> of the bank's systems and where each file comes from.</li>
+    <li><a href="https://github.com/Coreibytes/hire-move-train/blob/main/docs/integration_design_and_scope.md" target="_blank" rel="noopener">Integration design and scope draft</a> for a bank without a standard connector.</li>
+    <li><a href="https://github.com/Coreibytes/hire-move-train/blob/main/docs/security_questions.md" target="_blank" rel="noopener">A bank security lead's questions</a>, answered from TechWolf's public documentation with links.</li>
+    <li><a href="https://github.com/Coreibytes/hire-move-train/blob/main/docs/score_test.md" target="_blank" rel="noopener">Score test</a> write-up.</li>
+  </ul>
+</section>
+</main>
+<footer id="footer"></footer>
+<script src="decide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

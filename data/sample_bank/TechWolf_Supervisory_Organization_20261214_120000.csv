@@ -1,0 +1,8 @@
+organisational_unit_id,organisational_unit_name,organisational_unit_active,parent_organisational_unit_id,parent_organisational_unit_name
+OU100,Harbor Line Bank,true,,
+OU110,Retail Banking,true,OU100,Harbor Line Bank
+OU120,Lending,true,OU100,Harbor Line Bank
+OU130,Wealth Management,true,OU100,Harbor Line Bank
+OU140,Finance,true,OU100,Harbor Line Bank
+OU150,Risk and Compliance,true,OU100,Harbor Line Bank
+OU160,Technology,true,OU100,Harbor Line Bank

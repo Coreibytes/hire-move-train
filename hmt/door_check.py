@@ -1,0 +1,128 @@
+"""The door check: every delivery is validated against TechWolf's published file specifications and data checklist
+before any row reaches the tables. A delivery that fails stops here.
+
+Rules come from developers.techwolf.ai (jobs, employees, courses specifications; data checklist). Where the
+spec is silent (date format, encoding) the assumption is stated in ASSUMPTIONS below and shown on the evidence page.
+"""
+from __future__ import annotations
+import csv, glob, os, re, datetime as dt, json
+
+PLACEHOLDERS = {r"\N", "NULL", "null", "N/A", "n/a", "NA", "None", "-", "--"}
+ASSUMPTIONS = [
+    "Dates are ISO 8601 (YYYY-MM-DD). The specification gives no date format; confirm with TechWolf.",
+    "Files are UTF-8 with a header row, RFC 4180 quoting (checklist rule 1).",
+    "Internal Work History: end_date may be blank only for the employee's current assigned_position (the spec marks end_date required but asks for the current position too; confirm).",
+]
+SPECS = {
+    "TechWolf_Job_Information": {"pk": "job_id", "required": ["job_id", "job_title"], "max": {"job_id": 100, "job_title": 255, "job_hierarchy_level_1": 255, "job_hierarchy_level_2": 255, "job_hierarchy_level_2_ID": 100},
+                                 "columns": ["job_id", "job_title", "job_description", "skill_requirements", "job_hierarchy_level_1", "job_hierarchy_level_2", "job_hierarchy_level_2_ID", "job_hierarchy_level_2_description", "active"]},
+    "TechWolf_Job_Requisition": {"pk": "requisition_id", "required": ["requisition_id", "job_title", "job_description"], "max": {"requisition_id": 100, "job_id": 100, "job_title": 255}, "fk": {"job_id": ("TechWolf_Job_Information", "job_id")},
+                                 "columns": ["requisition_id", "job_id", "job_title", "job_description", "job_requisition_inactive"]},
+    "TechWolf_Employee_Information": {"pk": "employee_id", "required": ["employee_id", "assigned_position", "organisational_unit_id"],
+                                      "fk": {"assigned_position": ("TechWolf_Job_Information", "job_id"), "organisational_unit_id": ("TechWolf_Supervisory_Organization", "organisational_unit_id")},
+                                      "columns": ["employee_id", "assigned_position", "organisational_unit_id", "active"]},
+    "TechWolf_Supervisory_Organization": {"pk": "organisational_unit_id", "required": ["organisational_unit_id", "organisational_unit_name"],
+                                          "columns": ["organisational_unit_id", "organisational_unit_name", "organisational_unit_active", "parent_organisational_unit_id", "parent_organisational_unit_name"]},
+    "TechWolf_Internal_Work_History": {"pk": "external_id", "required": ["employee_id", "job_id", "start_date"], "dates": ["start_date", "end_date"],
+                                       "fk": {"employee_id": ("TechWolf_Employee_Information", "employee_id"), "job_id": ("TechWolf_Job_Information", "job_id")},
+                                       "columns": ["external_id", "employee_id", "job_id", "start_date", "end_date"]},
+    "TechWolf_Course_Information": {"pk": "course_id", "required": ["course_id", "course_title", "course_description"], "max": {"course_id": 100, "course_title": 255, "source": 255},
+                                    "columns": ["course_id", "course_title", "source", "course_description", "course_active", "course_duration"]},
+    "TechWolf_Learning_History": {"pk": "external_id", "required": ["employee_id", "course_id"], "dates": ["timestamp"],
+                                  "fk": {"employee_id": ("TechWolf_Employee_Information", "employee_id"), "course_id": ("TechWolf_Course_Information", "course_id")},
+                                  "columns": ["external_id", "employee_id", "course_id", "timestamp"]},
+    "TechWolf_Certification": {"pk": "external_id", "required": ["employee_id"], "dates": ["timestamp"], "either": [("certification_name", "certificate_description")],
+                               "fk": {"employee_id": ("TechWolf_Employee_Information", "employee_id")},
+                               "columns": ["external_id", "employee_id", "certification_name", "certificate_description", "timestamp"]},
+}
+NAME_RE = re.compile(r"^(TechWolf_[A-Za-z_]+?)_(\d{8}_\d{6})\.csv$")
+
+
+def _parse_date(s):
+    try:
+        return dt.date.fromisoformat(s)
+    except ValueError:
+        return None
+
+
+def check_delivery(folder: str) -> dict:
+    """Returns {"passed": bool, "findings": [...], "files": {...}}. Findings carry file, row and rule."""
+    findings, files = [], {}
+    rows_by_kind = {}
+    for path in sorted(glob.glob(os.path.join(folder, "TechWolf_*.csv"))):
+        name = os.path.basename(path)
+        m = NAME_RE.match(name)
+        if not m:
+            findings.append({"file": name, "row": None, "rule": "name", "message": "file name does not follow TechWolf_<Kind>_[yyyy][MM][dd]_[HH][mm][ss].csv"}); continue
+        kind = m.group(1)
+        if kind not in SPECS:
+            findings.append({"file": name, "row": None, "rule": "name", "message": f"unknown file kind {kind}"}); continue
+        with open(path, encoding="utf-8", newline="") as f:
+            reader = csv.reader(f)
+            header = next(reader)
+            rows = [dict(zip(header, r)) for r in reader]
+        files[kind] = {"file": name, "rows": len(rows)}
+        rows_by_kind[kind] = (name, header, rows)
+    for kind, spec in SPECS.items():
+        if kind not in rows_by_kind:
+            if kind in ("TechWolf_Job_Information", "TechWolf_Employee_Information", "TechWolf_Course_Information"):
+                findings.append({"file": kind, "row": None, "rule": "required-file", "message": "required file missing"})
+            continue
+        name, header, rows = rows_by_kind[kind]
+        if len(set(header)) != len(header):
+            findings.append({"file": name, "row": 1, "rule": "checklist-3", "message": "duplicated column names"})
+        unknown = [h for h in header if h not in spec["columns"]]
+        if unknown:
+            findings.append({"file": name, "row": 1, "rule": "checklist-3", "message": f"columns not in the specification: {unknown}"})
+        missing = [c for c in spec["required"] if c not in header]
+        if missing:
+            findings.append({"file": name, "row": 1, "rule": "spec-required-column", "message": f"required columns missing: {missing}"})
+        seen = set()
+        for i, r in enumerate(rows, start=2):
+            pk = r.get(spec["pk"], "")
+            if pk:
+                if pk in seen:
+                    findings.append({"file": name, "row": i, "rule": "checklist-9", "message": f"duplicate {spec['pk']} {pk}"})
+                seen.add(pk)
+            for c in spec["required"]:
+                if c in header and r.get(c, "").strip() == "":
+                    findings.append({"file": name, "row": i, "rule": "spec-required-value", "message": f"{c} is blank"})
+            for a, b in spec.get("either", []):
+                if r.get(a, "").strip() == "" and r.get(b, "").strip() == "":
+                    findings.append({"file": name, "row": i, "rule": "spec-either", "message": f"{a} and {b} are both blank"})
+            for c, v in r.items():
+                if v.strip() in PLACEHOLDERS:
+                    findings.append({"file": name, "row": i, "rule": "checklist-5", "message": f"{c} holds placeholder {v!r} instead of a blank"})
+            for c, lim in spec.get("max", {}).items():
+                if len(r.get(c, "")) > lim:
+                    findings.append({"file": name, "row": i, "rule": "checklist-7", "message": f"{c} is {len(r[c])} characters, limit {lim}"})
+            for c in spec.get("dates", []):
+                v = r.get(c, "").strip()
+                if v and _parse_date(v) is None:
+                    findings.append({"file": name, "row": i, "rule": "assumption-date", "message": f"{c} {v!r} is not YYYY-MM-DD"})
+            if kind == "TechWolf_Internal_Work_History":
+                s, e = _parse_date(r.get("start_date", "")), _parse_date(r.get("end_date", ""))
+                if s and e and e < s:
+                    findings.append({"file": name, "row": i, "rule": "checklist-6", "message": f"end_date {e} is before start_date {s}"})
+        for col, (fkind, fcol) in spec.get("fk", {}).items():
+            if fkind in rows_by_kind:
+                valid = {x.get(fcol, "") for x in rows_by_kind[fkind][2]}
+                for i, r in enumerate(rows, start=2):
+                    v = r.get(col, "")
+                    if v and v not in valid:
+                        findings.append({"file": name, "row": i, "rule": "spec-foreign-key", "message": f"{col} {v} not found in {fkind}.{fcol}"})
+        if kind == "TechWolf_Internal_Work_History":
+            pairs = {}
+            for i, r in enumerate(rows, start=2):
+                k = (r.get("employee_id"), r.get("job_id"))
+                if k in pairs:
+                    findings.append({"file": name, "row": i, "rule": "checklist-4", "message": f"second record for employee {k[0]} and job {k[1]} (first at row {pairs[k]})"})
+                pairs.setdefault(k, i)
+    return {"passed": not findings, "findings": findings, "files": files, "assumptions": ASSUMPTIONS}
+
+
+if __name__ == "__main__":
+    import sys
+    res = check_delivery(sys.argv[1])
+    print(json.dumps({k: v for k, v in res.items() if k != "assumptions"}, indent=1)[:4000])
+    sys.exit(0 if res["passed"] else 1)

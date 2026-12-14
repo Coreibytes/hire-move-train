@@ -1,0 +1,279 @@
+external_id,employee_id,certification_name,certificate_description,timestamp
+X000001,E00212,SIE,Securities Industry Essentials exam (FINRA),2026-09-20
+X000002,E00218,SIE,Securities Industry Essentials exam (FINRA),2024-09-29
+X000003,E00223,SIE,Securities Industry Essentials exam (FINRA),2020-03-23
+X000004,E00244,SIE,Securities Industry Essentials exam (FINRA),2021-11-30
+X000005,E00247,SIE,Securities Industry Essentials exam (FINRA),2025-04-30
+X000006,E00249,Series 6,Investment Company and Variable Contracts license (FINRA),2024-09-07
+X000007,E00255,SIE,Securities Industry Essentials exam (FINRA),2025-06-28
+X000008,E00256,SIE,Securities Industry Essentials exam (FINRA),2024-06-17
+X000009,E00260,SIE,Securities Industry Essentials exam (FINRA),2021-07-15
+X000010,E00261,Series 6,Investment Company and Variable Contracts license (FINRA),2025-06-09
+X000011,E00262,SIE,Securities Industry Essentials exam (FINRA),2025-09-23
+X000012,E00269,Series 6,Investment Company and Variable Contracts license (FINRA),2022-11-02
+X000013,E00271,SIE,Securities Industry Essentials exam (FINRA),2021-02-12
+X000014,E00272,SIE,Securities Industry Essentials exam (FINRA),2025-03-23
+X000015,E00272,Series 6,Investment Company and Variable Contracts license (FINRA),2022-07-20
+X000016,E00275,SIE,Securities Industry Essentials exam (FINRA),2024-07-03
+X000017,E00278,Series 6,Investment Company and Variable Contracts license (FINRA),2026-09-15
+X000018,E00282,SIE,Securities Industry Essentials exam (FINRA),2021-08-06
+X000019,E00282,Series 63,Uniform Securities Agent State Law license (NASAA),2023-11-11
+X000020,E00283,Series 6,Investment Company and Variable Contracts license (FINRA),2020-03-26
+X000021,E00287,SIE,Securities Industry Essentials exam (FINRA),2022-08-21
+X000022,E00288,SIE,Securities Industry Essentials exam (FINRA),2021-02-11
+X000023,E00290,SIE,Securities Industry Essentials exam (FINRA),2025-07-09
+X000024,E00290,Series 63,Uniform Securities Agent State Law license (NASAA),2023-06-02
+X000025,E00291,Series 6,Investment Company and Variable Contracts license (FINRA),2022-01-21
+X000026,E00291,Series 63,Uniform Securities Agent State Law license (NASAA),2024-07-26
+X000027,E00292,SIE,Securities Industry Essentials exam (FINRA),2023-02-10
+X000028,E00293,Series 63,Uniform Securities Agent State Law license (NASAA),2020-05-19
+X000029,E00294,SIE,Securities Industry Essentials exam (FINRA),2026-06-17
+X000030,E00294,Series 6,Investment Company and Variable Contracts license (FINRA),2021-08-06
+X000031,E00295,SIE,Securities Industry Essentials exam (FINRA),2020-05-03
+X000032,E00295,Series 6,Investment Company and Variable Contracts license (FINRA),2020-04-06
+X000033,E00295,Series 63,Uniform Securities Agent State Law license (NASAA),2024-11-16
+X000034,E00297,Series 6,Investment Company and Variable Contracts license (FINRA),2025-09-03
+X000035,E00299,SIE,Securities Industry Essentials exam (FINRA),2020-06-16
+X000036,E00300,SIE,Securities Industry Essentials exam (FINRA),2021-08-28
+X000037,E00300,Series 63,Uniform Securities Agent State Law license (NASAA),2020-06-07
+X000038,E00300,Series 66,Uniform Combined State Law license (NASAA),2021-06-14
+X000039,E00301,SIE,Securities Industry Essentials exam (FINRA),2024-09-02
+X000040,E00303,SIE,Securities Industry Essentials exam (FINRA),2025-07-26
+X000041,E00303,Series 6,Investment Company and Variable Contracts license (FINRA),2023-11-11
+X000042,E00303,Series 63,Uniform Securities Agent State Law license (NASAA),2024-02-11
+X000043,E00304,SIE,Securities Industry Essentials exam (FINRA),2022-09-10
+X000044,E00305,SIE,Securities Industry Essentials exam (FINRA),2021-03-07
+X000045,E00305,Series 6,Investment Company and Variable Contracts license (FINRA),2021-07-16
+X000046,E00306,SIE,Securities Industry Essentials exam (FINRA),2022-02-24
+X000047,E00307,SIE,Securities Industry Essentials exam (FINRA),2025-01-06
+X000048,E00307,Series 6,Investment Company and Variable Contracts license (FINRA),2022-07-17
+X000049,E00308,SIE,Securities Industry Essentials exam (FINRA),2026-06-18
+X000050,E00308,Series 6,Investment Company and Variable Contracts license (FINRA),2025-09-19
+X000051,E00381,NMLS,Nationwide Multistate Licensing System registration,2023-11-16
+X000052,E00382,NMLS,Nationwide Multistate Licensing System registration,2026-02-20
+X000053,E00383,NMLS,Nationwide Multistate Licensing System registration,2026-03-10
+X000054,E00384,NMLS,Nationwide Multistate Licensing System registration,2021-12-12
+X000055,E00385,NMLS,Nationwide Multistate Licensing System registration,2021-05-16
+X000056,E00386,NMLS,Nationwide Multistate Licensing System registration,2024-12-19
+X000057,E00387,NMLS,Nationwide Multistate Licensing System registration,2022-07-08
+X000058,E00388,NMLS,Nationwide Multistate Licensing System registration,2020-05-09
+X000059,E00389,NMLS,Nationwide Multistate Licensing System registration,2026-04-12
+X000060,E00390,NMLS,Nationwide Multistate Licensing System registration,2024-01-10
+X000061,E00391,NMLS,Nationwide Multistate Licensing System registration,2021-08-29
+X000062,E00392,NMLS,Nationwide Multistate Licensing System registration,2021-07-26
+X000063,E00393,NMLS,Nationwide Multistate Licensing System registration,2026-03-02
+X000064,E00394,NMLS,Nationwide Multistate Licensing System registration,2023-05-15
+X000065,E00395,NMLS,Nationwide Multistate Licensing System registration,2023-03-11
+X000066,E00396,NMLS,Nationwide Multistate Licensing System registration,2022-11-10
+X000067,E00397,NMLS,Nationwide Multistate Licensing System registration,2025-10-30
+X000068,E00398,NMLS,Nationwide Multistate Licensing System registration,2025-10-16
+X000069,E00399,NMLS,Nationwide Multistate Licensing System registration,2021-10-30
+X000070,E00400,NMLS,Nationwide Multistate Licensing System registration,2020-11-20
+X000071,E00401,NMLS,Nationwide Multistate Licensing System registration,2023-08-26
+X000072,E00402,NMLS,Nationwide Multistate Licensing System registration,2020-08-23
+X000073,E00403,NMLS,Nationwide Multistate Licensing System registration,2021-12-05
+X000074,E00404,NMLS,Nationwide Multistate Licensing System registration,2025-09-30
+X000075,E00405,NMLS,Nationwide Multistate Licensing System registration,2026-06-13
+X000076,E00406,NMLS,Nationwide Multistate Licensing System registration,2020-12-19
+X000077,E00407,NMLS,Nationwide Multistate Licensing System registration,2021-07-19
+X000078,E00408,NMLS,Nationwide Multistate Licensing System registration,2023-02-14
+X000079,E00409,NMLS,Nationwide Multistate Licensing System registration,2023-12-24
+X000080,E00410,NMLS,Nationwide Multistate Licensing System registration,2024-10-22
+X000081,E00411,NMLS,Nationwide Multistate Licensing System registration,2023-05-25
+X000082,E00412,NMLS,Nationwide Multistate Licensing System registration,2024-03-21
+X000083,E00413,NMLS,Nationwide Multistate Licensing System registration,2022-09-17
+X000084,E00414,NMLS,Nationwide Multistate Licensing System registration,2024-07-25
+X000085,E00415,NMLS,Nationwide Multistate Licensing System registration,2022-09-05
+X000086,E00416,NMLS,Nationwide Multistate Licensing System registration,2024-03-22
+X000087,E00417,NMLS,Nationwide Multistate Licensing System registration,2022-11-02
+X000088,E00418,NMLS,Nationwide Multistate Licensing System registration,2025-03-10
+X000089,E00419,NMLS,Nationwide Multistate Licensing System registration,2025-05-15
+X000090,E00420,NMLS,Nationwide Multistate Licensing System registration,2020-07-02
+X000091,E00421,NMLS,Nationwide Multistate Licensing System registration,2022-05-26
+X000092,E00422,NMLS,Nationwide Multistate Licensing System registration,2025-06-23
+X000093,E00423,NMLS,Nationwide Multistate Licensing System registration,2025-03-04
+X000094,E00424,NMLS,Nationwide Multistate Licensing System registration,2025-07-08
+X000095,E00425,NMLS,Nationwide Multistate Licensing System registration,2022-07-05
+X000096,E00426,NMLS,Nationwide Multistate Licensing System registration,2023-08-09
+X000097,E00427,NMLS,Nationwide Multistate Licensing System registration,2025-04-05
+X000098,E00428,NMLS,Nationwide Multistate Licensing System registration,2020-06-10
+X000099,E00429,NMLS,Nationwide Multistate Licensing System registration,2021-12-06
+X000100,E00430,NMLS,Nationwide Multistate Licensing System registration,2024-03-11
+X000101,E00431,NMLS,Nationwide Multistate Licensing System registration,2022-06-17
+X000102,E00432,NMLS,Nationwide Multistate Licensing System registration,2022-06-29
+X000103,E00433,NMLS,Nationwide Multistate Licensing System registration,2023-03-09
+X000104,E00434,NMLS,Nationwide Multistate Licensing System registration,2023-02-25
+X000105,E00435,NMLS,Nationwide Multistate Licensing System registration,2020-05-07
+X000106,E00436,NMLS,Nationwide Multistate Licensing System registration,2025-11-05
+X000107,E00437,NMLS,Nationwide Multistate Licensing System registration,2025-01-23
+X000108,E00438,NMLS,Nationwide Multistate Licensing System registration,2025-04-09
+X000109,E00439,NMLS,Nationwide Multistate Licensing System registration,2025-05-28
+X000110,E00440,NMLS,Nationwide Multistate Licensing System registration,2025-01-24
+X000111,E00486,SIE,Securities Industry Essentials exam (FINRA),2024-10-14
+X000112,E00486,Series 7,General Securities Representative license (FINRA),2024-11-10
+X000113,E00486,Series 66,Uniform Combined State Law license (NASAA),2022-10-22
+X000114,E00487,SIE,Securities Industry Essentials exam (FINRA),2024-09-01
+X000115,E00487,Series 7,General Securities Representative license (FINRA),2020-12-08
+X000116,E00487,Series 66,Uniform Combined State Law license (NASAA),2024-11-23
+X000117,E00488,SIE,Securities Industry Essentials exam (FINRA),2026-06-09
+X000118,E00488,Series 7,General Securities Representative license (FINRA),2022-06-07
+X000119,E00488,Series 66,Uniform Combined State Law license (NASAA),2024-12-02
+X000120,E00489,SIE,Securities Industry Essentials exam (FINRA),2023-05-19
+X000121,E00489,Series 7,General Securities Representative license (FINRA),2022-04-29
+X000122,E00489,Series 66,Uniform Combined State Law license (NASAA),2021-06-20
+X000123,E00490,SIE,Securities Industry Essentials exam (FINRA),2024-08-19
+X000124,E00490,Series 7,General Securities Representative license (FINRA),2025-10-21
+X000125,E00490,Series 66,Uniform Combined State Law license (NASAA),2026-04-01
+X000126,E00491,SIE,Securities Industry Essentials exam (FINRA),2023-07-20
+X000127,E00491,Series 7,General Securities Representative license (FINRA),2022-12-05
+X000128,E00491,Series 66,Uniform Combined State Law license (NASAA),2023-09-29
+X000129,E00492,SIE,Securities Industry Essentials exam (FINRA),2020-02-05
+X000130,E00492,Series 7,General Securities Representative license (FINRA),2026-08-14
+X000131,E00492,Series 66,Uniform Combined State Law license (NASAA),2023-03-26
+X000132,E00493,SIE,Securities Industry Essentials exam (FINRA),2024-12-15
+X000133,E00493,Series 7,General Securities Representative license (FINRA),2023-05-19
+X000134,E00493,Series 66,Uniform Combined State Law license (NASAA),2025-03-08
+X000135,E00494,SIE,Securities Industry Essentials exam (FINRA),2026-09-25
+X000136,E00494,Series 7,General Securities Representative license (FINRA),2021-05-18
+X000137,E00494,Series 66,Uniform Combined State Law license (NASAA),2025-05-25
+X000138,E00495,SIE,Securities Industry Essentials exam (FINRA),2020-09-15
+X000139,E00495,Series 7,General Securities Representative license (FINRA),2024-11-03
+X000140,E00495,Series 66,Uniform Combined State Law license (NASAA),2025-03-07
+X000141,E00496,SIE,Securities Industry Essentials exam (FINRA),2024-10-14
+X000142,E00496,Series 7,General Securities Representative license (FINRA),2020-11-10
+X000143,E00496,Series 66,Uniform Combined State Law license (NASAA),2023-12-11
+X000144,E00497,SIE,Securities Industry Essentials exam (FINRA),2024-04-22
+X000145,E00497,Series 7,General Securities Representative license (FINRA),2020-09-04
+X000146,E00497,Series 66,Uniform Combined State Law license (NASAA),2021-03-10
+X000147,E00498,SIE,Securities Industry Essentials exam (FINRA),2024-01-05
+X000148,E00498,Series 7,General Securities Representative license (FINRA),2025-11-26
+X000149,E00498,Series 66,Uniform Combined State Law license (NASAA),2020-11-24
+X000150,E00499,SIE,Securities Industry Essentials exam (FINRA),2025-04-29
+X000151,E00499,Series 7,General Securities Representative license (FINRA),2025-12-21
+X000152,E00499,Series 66,Uniform Combined State Law license (NASAA),2024-11-04
+X000153,E00500,SIE,Securities Industry Essentials exam (FINRA),2025-09-16
+X000154,E00500,Series 7,General Securities Representative license (FINRA),2023-02-22
+X000155,E00500,Series 66,Uniform Combined State Law license (NASAA),2025-02-28
+X000156,E00501,SIE,Securities Industry Essentials exam (FINRA),2021-10-30
+X000157,E00501,Series 7,General Securities Representative license (FINRA),2022-04-28
+X000158,E00501,Series 66,Uniform Combined State Law license (NASAA),2024-04-25
+X000159,E00502,SIE,Securities Industry Essentials exam (FINRA),2021-12-08
+X000160,E00502,Series 7,General Securities Representative license (FINRA),2023-04-11
+X000161,E00502,Series 66,Uniform Combined State Law license (NASAA),2024-05-02
+X000162,E00503,SIE,Securities Industry Essentials exam (FINRA),2026-09-04
+X000163,E00503,Series 7,General Securities Representative license (FINRA),2024-04-16
+X000164,E00503,Series 66,Uniform Combined State Law license (NASAA),2020-04-20
+X000165,E00504,SIE,Securities Industry Essentials exam (FINRA),2020-08-04
+X000166,E00504,Series 7,General Securities Representative license (FINRA),2026-05-01
+X000167,E00504,Series 66,Uniform Combined State Law license (NASAA),2023-08-22
+X000168,E00505,SIE,Securities Industry Essentials exam (FINRA),2026-03-29
+X000169,E00505,Series 7,General Securities Representative license (FINRA),2023-09-17
+X000170,E00506,SIE,Securities Industry Essentials exam (FINRA),2025-10-26
+X000171,E00506,Series 7,General Securities Representative license (FINRA),2022-11-21
+X000172,E00506,Series 66,Uniform Combined State Law license (NASAA),2024-01-26
+X000173,E00507,SIE,Securities Industry Essentials exam (FINRA),2025-12-04
+X000174,E00507,Series 7,General Securities Representative license (FINRA),2025-02-17
+X000175,E00507,Series 66,Uniform Combined State Law license (NASAA),2023-09-09
+X000176,E00508,SIE,Securities Industry Essentials exam (FINRA),2026-04-12
+X000177,E00508,Series 7,General Securities Representative license (FINRA),2023-10-29
+X000178,E00508,Series 63,Uniform Securities Agent State Law license (NASAA),2022-08-20
+X000179,E00508,Series 66,Uniform Combined State Law license (NASAA),2026-09-09
+X000180,E00509,SIE,Securities Industry Essentials exam (FINRA),2022-07-22
+X000181,E00509,Series 7,General Securities Representative license (FINRA),2026-02-23
+X000182,E00509,Series 63,Uniform Securities Agent State Law license (NASAA),2024-03-27
+X000183,E00510,SIE,Securities Industry Essentials exam (FINRA),2024-07-06
+X000184,E00510,Series 7,General Securities Representative license (FINRA),2022-01-03
+X000185,E00510,Series 66,Uniform Combined State Law license (NASAA),2024-10-01
+X000186,E00511,SIE,Securities Industry Essentials exam (FINRA),2020-07-15
+X000187,E00511,Series 7,General Securities Representative license (FINRA),2025-01-28
+X000188,E00511,Series 63,Uniform Securities Agent State Law license (NASAA),2024-11-03
+X000189,E00512,SIE,Securities Industry Essentials exam (FINRA),2025-10-20
+X000190,E00512,Series 7,General Securities Representative license (FINRA),2025-06-07
+X000191,E00512,Series 63,Uniform Securities Agent State Law license (NASAA),2020-10-08
+X000192,E00513,SIE,Securities Industry Essentials exam (FINRA),2025-07-05
+X000193,E00513,Series 7,General Securities Representative license (FINRA),2025-01-05
+X000194,E00513,Series 63,Uniform Securities Agent State Law license (NASAA),2026-05-22
+X000195,E00513,Series 66,Uniform Combined State Law license (NASAA),2020-07-18
+X000196,E00514,SIE,Securities Industry Essentials exam (FINRA),2024-02-25
+X000197,E00514,Series 7,General Securities Representative license (FINRA),2020-11-23
+X000198,E00514,Series 63,Uniform Securities Agent State Law license (NASAA),2022-08-16
+X000199,E00515,SIE,Securities Industry Essentials exam (FINRA),2024-05-23
+X000200,E00515,Series 7,General Securities Representative license (FINRA),2025-05-05
+X000201,E00515,Series 66,Uniform Combined State Law license (NASAA),2021-07-04
+X000202,E00516,SIE,Securities Industry Essentials exam (FINRA),2021-01-06
+X000203,E00516,Series 7,General Securities Representative license (FINRA),2021-10-19
+X000204,E00516,Series 63,Uniform Securities Agent State Law license (NASAA),2023-11-06
+X000205,E00517,SIE,Securities Industry Essentials exam (FINRA),2021-03-19
+X000206,E00517,Series 7,General Securities Representative license (FINRA),2024-02-28
+X000207,E00517,Series 63,Uniform Securities Agent State Law license (NASAA),2022-04-06
+X000208,E00517,Series 66,Uniform Combined State Law license (NASAA),2026-02-22
+X000209,E00518,SIE,Securities Industry Essentials exam (FINRA),2023-02-11
+X000210,E00518,Series 7,General Securities Representative license (FINRA),2023-05-10
+X000211,E00518,Series 63,Uniform Securities Agent State Law license (NASAA),2026-04-02
+X000212,E00519,SIE,Securities Industry Essentials exam (FINRA),2023-05-30
+X000213,E00519,Series 7,General Securities Representative license (FINRA),2024-11-28
+X000214,E00520,SIE,Securities Industry Essentials exam (FINRA),2023-12-20
+X000215,E00520,Series 7,General Securities Representative license (FINRA),2020-08-20
+X000216,E00520,Series 63,Uniform Securities Agent State Law license (NASAA),2022-11-28
+X000217,E00520,Series 66,Uniform Combined State Law license (NASAA),2021-09-06
+X000218,E00521,SIE,Securities Industry Essentials exam (FINRA),2024-03-02
+X000219,E00521,Series 7,General Securities Representative license (FINRA),2020-06-09
+X000220,E00521,Series 63,Uniform Securities Agent State Law license (NASAA),2020-09-17
+X000221,E00521,Series 66,Uniform Combined State Law license (NASAA),2023-08-30
+X000222,E00522,SIE,Securities Industry Essentials exam (FINRA),2023-07-24
+X000223,E00522,Series 7,General Securities Representative license (FINRA),2024-05-02
+X000224,E00522,Series 63,Uniform Securities Agent State Law license (NASAA),2021-01-02
+X000225,E00523,SIE,Securities Industry Essentials exam (FINRA),2026-03-21
+X000226,E00523,Series 7,General Securities Representative license (FINRA),2023-10-02
+X000227,E00523,Series 63,Uniform Securities Agent State Law license (NASAA),2025-03-18
+X000228,E00523,Series 66,Uniform Combined State Law license (NASAA),2024-10-18
+X000229,E00524,SIE,Securities Industry Essentials exam (FINRA),2022-07-21
+X000230,E00524,Series 7,General Securities Representative license (FINRA),2025-09-05
+X000231,E00524,Series 63,Uniform Securities Agent State Law license (NASAA),2026-06-16
+X000232,E00525,SIE,Securities Industry Essentials exam (FINRA),2024-07-22
+X000233,E00525,Series 7,General Securities Representative license (FINRA),2024-09-17
+X000234,E00525,Series 63,Uniform Securities Agent State Law license (NASAA),2024-07-11
+X000235,E00525,Series 66,Uniform Combined State Law license (NASAA),2021-10-03
+X000236,E00526,SIE,Securities Industry Essentials exam (FINRA),2023-02-13
+X000237,E00526,Series 7,General Securities Representative license (FINRA),2026-07-30
+X000238,E00526,Series 63,Uniform Securities Agent State Law license (NASAA),2023-10-09
+X000239,E00526,Series 66,Uniform Combined State Law license (NASAA),2025-11-24
+X000240,E00527,SIE,Securities Industry Essentials exam (FINRA),2026-05-25
+X000241,E00527,Series 7,General Securities Representative license (FINRA),2021-07-12
+X000242,E00527,Series 63,Uniform Securities Agent State Law license (NASAA),2020-10-03
+X000243,E00527,Series 66,Uniform Combined State Law license (NASAA),2024-01-05
+X000244,E00528,Life and Health,State life and health insurance license,2020-07-30
+X000245,E00528,Series 6,Investment Company and Variable Contracts license (FINRA),2022-04-19
+X000246,E00529,Life and Health,State life and health insurance license,2025-09-14
+X000247,E00530,Life and Health,State life and health insurance license,2022-12-09
+X000248,E00530,Series 6,Investment Company and Variable Contracts license (FINRA),2022-01-04
+X000249,E00531,Life and Health,State life and health insurance license,2021-05-16
+X000250,E00532,Life and Health,State life and health insurance license,2026-06-18
+X000251,E00533,Life and Health,State life and health insurance license,2026-02-14
+X000252,E00534,Life and Health,State life and health insurance license,2022-02-12
+X000253,E00534,Series 6,Investment Company and Variable Contracts license (FINRA),2026-03-30
+X000254,E00535,Life and Health,State life and health insurance license,2024-06-21
+X000255,E00535,SIE,Securities Industry Essentials exam (FINRA),2024-02-17
+X000256,E00535,Series 6,Investment Company and Variable Contracts license (FINRA),2023-06-02
+X000257,E00536,Life and Health,State life and health insurance license,2020-09-23
+X000258,E00537,Life and Health,State life and health insurance license,2022-11-29
+X000259,E00537,Series 6,Investment Company and Variable Contracts license (FINRA),2021-05-07
+X000260,E00538,Life and Health,State life and health insurance license,2021-04-16
+X000261,E00538,SIE,Securities Industry Essentials exam (FINRA),2023-01-18
+X000262,E00539,Life and Health,State life and health insurance license,2022-10-14
+X000263,E00539,SIE,Securities Industry Essentials exam (FINRA),2023-11-02
+X000264,E00539,Series 6,Investment Company and Variable Contracts license (FINRA),2025-11-29
+X000265,E00541,SIE,Securities Industry Essentials exam (FINRA),2021-02-12
+X000266,E00548,SIE,Securities Industry Essentials exam (FINRA),2020-11-28
+X000267,E00586,Series 7,General Securities Representative license (FINRA),2024-06-12
+X000268,E00586,Series 66,Uniform Combined State Law license (NASAA),2020-02-07
+X000269,E00586,SIE,Securities Industry Essentials exam (FINRA),2023-11-06
+X000270,E00587,Series 7,General Securities Representative license (FINRA),2025-02-28
+X000271,E00587,Series 66,Uniform Combined State Law license (NASAA),2021-02-13
+X000272,E00587,SIE,Securities Industry Essentials exam (FINRA),2024-04-03
+X000273,E00588,Series 66,Uniform Combined State Law license (NASAA),2023-11-15
+X000274,E00588,SIE,Securities Industry Essentials exam (FINRA),2020-05-24
+X000275,E00589,SIE,Securities Industry Essentials exam (FINRA),2021-04-03
+X000276,E00591,SIE,Securities Industry Essentials exam (FINRA),2023-09-15
+X000277,E00596,SIE,Securities Industry Essentials exam (FINRA),2025-02-17
+X000278,E00596,Series 7,General Securities Representative license (FINRA),2020-05-02

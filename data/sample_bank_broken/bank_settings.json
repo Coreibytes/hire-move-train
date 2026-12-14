@@ -1,0 +1,19 @@
+{
+  "bank": "Harbor Line Bank (invented)",
+  "target_job_id": "J012",
+  "seats": 120,
+  "months": 18,
+  "place": "New York-Newark-Jersey City metro area",
+  "licence_required": [
+    "Series 7",
+    "Series 66"
+  ],
+  "licence_study_weeks": 12,
+  "cost_external_hire_usd": 45000,
+  "cost_training_per_person_usd": 9000,
+  "near_depth": 10,
+  "ready_min": 8,
+  "release_cap_pct": 25,
+  "study_hours_per_week": 5,
+  "note": "Costs and the two settings are what the bank's HR lead types in. They are invented for this sample."
+}
