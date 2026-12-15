@@ -11,9 +11,10 @@
   "licence_study_weeks": 12,
   "cost_external_hire_usd": 45000,
   "cost_training_per_person_usd": 9000,
+  "cost_backfill_per_seat_usd": 2500,
   "near_depth": 10,
   "ready_min": 8,
   "release_cap_pct": 25,
   "study_hours_per_week": 5,
-  "note": "Costs and the two settings are what the bank's HR lead types in. They are invented for this sample."
+  "note": "Costs and the two settings are what the bank's HR lead types in. They are invented for this sample. The backfill cost is an optional per-seat allowance for refilling a vacated seat internally."
 }

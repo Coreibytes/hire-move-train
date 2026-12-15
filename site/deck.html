@@ -30,7 +30,7 @@
 </style>
 </head>
 <body>
-<div class="toolbar noprint"><strong>Seven slides, one sentence each.</strong> <button onclick="window.print()">Print or save as PDF</button> <a href="index.html" class="secondary" style="margin-left:auto">Back to the answer page</a></div>
+<div class="toolbar noprint"><strong>Eight slides, one sentence each.</strong> <span id="note" class="small"></span> <button onclick="window.print()">Print or save as PDF</button> <a href="index.html" class="secondary" style="margin-left:auto">Back to the answer page</a></div>
 <div id="deck"></div>
 <script src="decide.js"></script>
 <script>
@@ -38,44 +38,50 @@
   const data = await (await fetch('data.json')).json();
   const S = Object.assign({}, data.settings); S.hires_per_month = data.pace.hires_per_month;
   const qs = new URLSearchParams(location.search); for (const [k, v] of qs) S[k] = parseFloat(v);
-  const r = HMT.decide(data, S);
+  let r;
+  try { r = HMT.decide(data, S); } catch (e) { document.getElementById('note').textContent = 'The settings in the link were out of range (' + e.message + '); showing the bank\'s own figures instead.'; Object.assign(S, data.settings); S.hires_per_month = data.pace.hires_per_month; r = HMT.decide(data, S); }
+  const sc = HMT.scenarios(data, S);
+  const N = 8;
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
   const label = 'Unofficial practice model, not affiliated with TechWolf. Sample bank; people as IDs; no ID appears on any slide.';
-  const foot = (src, i) => `<div class="foot"><span>${esc(src)}</span><span>${i}/7 · ${esc(label)}</span></div>`;
+  const foot = (src, i) => `<div class="foot"><span>${esc(src)}</span><span>${i}/${N} · ${esc(label)}</span></div>`;
   const dots = (n, cls) => Array.from({ length: Math.min(n, 60) }, () => `<i class="${cls}"></i>`).join('');
   const seats = S.seats, a = r.answer;
   const adv = data.jobs[data.target.job_id].market, tel = data.jobs.J001.market;
   const bar = (x, y, w, h, neg) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${neg ? '#c8601a' : '#1f3a5f'}"/>`;
   const slides = [
-    { k: 'Build it for decisions', h: `The decision: move ${a.move}, train ${a.train}, hire ${a.hire}${a.shortfall ? `, and ${a.shortfall} seats stay empty unless hiring speeds up` : ''}.`,
+    { k: 'Build it for decisions', h: `The decision: move ${a.move}, train ${a.train}, hire ${a.hire}${a.shortfall ? `, and ${a.shortfall} seats stay empty unless hiring speeds up` : ''}${r.do_nothing.pace_assumed ? ` (assuming ${r.do_nothing.pace_per_month} hires a month, above the bank's past ${r.do_nothing.pace_history})` : ''}.`,
       pic: `<div class="stack"><div class="col"><div class="n">${a.move}</div><div class="people">${dots(a.move, '')}</div>move</div><div class="col"><div class="n">${a.train}</div><div class="people">${dots(a.train, 't')}</div>train</div><div class="col"><div class="n">${a.hire}</div><div class="people">${dots(a.hire, 'h')}</div>hire</div>${a.shortfall ? `<div class="col"><div class="n" style="color:#c8601a">${a.shortfall}</div><div class="people">${dots(a.shortfall, 'e')}</div>empty</div>` : ''}</div>`,
-      src: 'Source: the run on the bank\'s files (TechWolf formats), O*NET 31.0 Related Occupations and work activities, course tags approved by a reviewer.' },
+      src: `Source: the run on the bank's files (TechWolf formats), O*NET 31.0 Related Occupations and work activities, course tags approved by a reviewer; release cap ${S.release_cap_pct}%, ready at ${S.ready_min} of ${data.target.dwas.length} activities.` },
     { k: 'Lead with the situation', h: `The bank needs ${seats} more ${esc(data.target.title)}s in ${S.months} months.`,
       pic: `<div class="chairs">${Array.from({ length: seats }, () => '<i class="empty"></i>').join('')}</div>`, src: `Source: the question as the HR lead typed it; ${data.jobs[data.target.job_id].headcount} advisors in seat today (TechWolf_Employee_Information).` },
-    { k: 'Spell out the complication', h: `If nothing changes, ${r.do_nothing.gap} of the ${seats} seats are still empty at the deadline.`,
+    { k: 'Spell out the complication', h: `If nothing changes, ${r.do_nothing.gap} of the ${seats} seats are still empty at the deadline${r.do_nothing.pace_assumed ? `; at the assumed ${r.do_nothing.pace_per_month} a month, ${Math.max(0, seats - r.do_nothing.hires_by_deadline)}` : ''}.`,
       pic: `<svg width="760" height="260" viewBox="0 0 760 260"><line x1="60" y1="220" x2="720" y2="220" stroke="#999"/><line x1="60" y1="220" x2="60" y2="30" stroke="#999"/>
         <polyline fill="none" stroke="#1f3a5f" stroke-width="4" points="60,220 ${60 + 640},${220 - 190 * Math.min(1, r.do_nothing.hires_at_past_pace / seats)}"/>
         <line x1="60" y1="30" x2="720" y2="30" stroke="#c8601a" stroke-dasharray="8 6" stroke-width="3"/><text x="66" y="24">target ${seats}</text>
         <text x="${640}" y="${220 - 190 * Math.min(1, r.do_nothing.hires_at_past_pace / seats) - 10}" text-anchor="end">${r.do_nothing.hires_at_past_pace} hired at the past pace</text>
         <text x="60" y="245">today</text><text x="720" y="245" text-anchor="end">month ${S.months}</text></svg>`,
-      src: `Source: ${data.pace.filled_last_period} advisor requisitions filled in ${data.pace.months_span} months (bank_requisition_dates.csv), ${r.do_nothing.pace_per_month} a month, ${data.pace.avg_days_to_fill} days average to fill.` },
+      src: `Source: ${data.pace.filled_last_period} advisor requisitions filled in ${data.pace.months_span} months (bank_requisition_dates.csv): past pace ${r.do_nothing.pace_history} a month, ${data.pace.avg_days_to_fill} days average to fill.${r.do_nothing.pace_assumed ? ' The line shows the past pace; the plan assumes ' + r.do_nothing.pace_per_month + '.' : ''}` },
     { k: 'Spell out the complication', h: `Across the US, advisor jobs grow ${adv ? adv.outlook_2025_35_pct : '?'}% in ten years and teller jobs fall ${tel ? Math.abs(tel.outlook_2025_35_pct) : '?'}%.`,
       pic: `<svg width="620" height="260" viewBox="0 0 620 260"><line x1="40" y1="130" x2="600" y2="130" stroke="#999"/>
         ${adv ? bar(120, 130 - adv.outlook_2025_35_pct * 8, 120, adv.outlook_2025_35_pct * 8, false) : ''}<text x="180" y="150" text-anchor="middle">Personal financial advisors ${adv ? adv.outlook_2025_35_pct : ''}%</text>
         ${tel ? bar(380, 130, 120, Math.abs(tel.outlook_2025_35_pct) * 8, true) : ''}<text x="440" y="${130 + (tel ? Math.abs(tel.outlook_2025_35_pct) * 8 : 0) + 20}" text-anchor="middle">Tellers ${tel ? tel.outlook_2025_35_pct : ''}%</text>
         <text x="180" y="${adv ? 130 - adv.outlook_2025_35_pct * 8 - 8 : 120}" text-anchor="middle">${adv ? adv.annual_openings.toLocaleString() : ''} openings a year, ${adv ? usd(adv.median_pay_2025_usd) : ''} median</text></svg>`,
       src: 'Source: BLS Occupational Outlook Handbook, 2025–35 projections and May 2025 median pay, retrieved 2026-12-14.' },
-    { k: 'Prove it resolves them', h: `These people are near the advisor job, and tellers can refill the seats they leave.`,
-      pic: `<ol class="ladder">${Object.entries(r.plan.move.concat(r.plan.train).reduce((m, x) => (m[x.job_id] = (m[x.job_id] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([j, n]) => `<li><strong>${esc(data.jobs[j].title)}</strong>: ${n} move or train (advisor job at index ${data.jobs[j].near_index} on O*NET's list for ${esc(data.jobs[j].onet_title)})</li>`).join('')}<li style="color:#c8601a"><strong>Tellers</strong> (${data.jobs.J001.headcount}): not near the advisor job, but near New Accounts Clerks and Securities Sales Agents, so they refill banker seats.</li></ol>`,
+    { k: 'Prove it resolves them', h: r.backfill_summary.vacated ? `These people are near the advisor job, and the seats they leave can be refilled from nearby jobs.` : `Under these settings nobody moves, so no seat is vacated and no refill is needed.`,
+      pic: `<ol class="ladder">${Object.entries(r.plan.move.concat(r.plan.train).reduce((m, x) => (m[x.job_id] = (m[x.job_id] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 6).map(([j, n]) => `<li><strong>${esc(data.jobs[j].title)}</strong>: ${n} move or train (advisor job at index ${data.jobs[j].near_index} on O*NET's list for ${esc(data.jobs[j].onet_title)})</li>`).join('')}<li style="color:#c8601a"><strong>Refill:</strong> ${esc(r.narrative.refill)}</li></ol>`,
       src: 'Source: O*NET 31.0 Related Occupations (expert-reviewed); the reviewed job-link table; release cap ' + S.release_cap_pct + '% per job.' },
-    { k: 'Prove it resolves them', h: `Time and cost of the plan, in the bank's own numbers: ${usd(r.cost.total)} against ${usd(r.cost.all_hire_for_comparison)} to hire all ${seats} outside.`,
+    { k: 'Prove it resolves them', h: `Time and cost of the plan, in the bank's own numbers: ${usd(r.cost.total)} for ${r.cost.filled_seats} filled seats, against ${usd(r.cost.same_outcome_all_hire)} to hire the same ${r.cost.filled_seats} outside.`,
       pic: `<svg width="760" height="240" viewBox="0 0 760 240"><text x="20" y="40">Training path</text><rect x="160" y="26" width="${Math.min(560, 560 * r.time.longest_training_weeks / r.time.weeks_available)}" height="20" fill="#6f8fb5"/><text x="${165 + Math.min(560, 560 * r.time.longest_training_weeks / r.time.weeks_available)}" y="41">${r.time.longest_training_weeks} weeks longest</text>
         <text x="20" y="90">Hiring at past pace</text><rect x="160" y="76" width="560" height="20" fill="#1f3a5f"/><text x="165" y="91" fill="#fff" style="fill:#fff">${r.do_nothing.hires_at_past_pace} hires in ${S.months} months</text>
         <line x1="720" y1="16" x2="720" y2="110" stroke="#c8601a" stroke-dasharray="6 4"/><text x="716" y="128" text-anchor="end">deadline, week ${Math.round(r.time.weeks_available)}</text>
         <text x="20" y="180">Cost: train ${usd(r.cost.train)} (${a.train} × ${usd(S.cost_training_per_person_usd)}) + hire ${usd(r.cost.hire)} (${a.hire} × ${usd(S.cost_external_hire_usd)})</text>
-        <text x="20" y="210">Moves cost nothing here beyond the seat they leave; the ${a.shortfall} empty seats are the cost of doing nothing more.</text></svg>`,
+        <text x="20" y="210">Optional backfill allowance for the ${r.backfill_summary.vacated} vacated seats: ${usd(r.cost.backfill_optional)}, total ${usd(r.cost.total_with_backfill)}.${a.shortfall ? ` The ${a.shortfall} empty seats are the cost of doing nothing more.` : ''}</text></svg>`,
       src: 'Source: the bank\'s unit costs and licence study time as typed; course durations from TechWolf_Course_Information.' },
+    { k: 'Prove it resolves them', h: `Three ways to close every seat; management picks the row.`,
+      pic: `<div style="width:100%"><table style="width:100%;font-size:14px"><tr><th>Scenario</th><th class="num">Cap</th><th class="num">Hires/month</th><th class="num">Move</th><th class="num">Train</th><th class="num">Hire</th><th class="num">Empty</th><th class="num">Vacated</th><th class="num">Direct cost</th><th class="num">With backfill</th><th class="num">Longest path</th></tr>${sc.map((x, i) => `<tr${i === 0 ? ' style="background:#f3f6fa"' : ''}><td><strong>${esc(x.name)}</strong></td><td class="num">${x.release_cap_pct}%</td><td class="num">${x.hires_per_month}${x.pace_assumed ? '*' : ''}</td><td class="num">${x.move}</td><td class="num">${x.train}</td><td class="num">${x.hire}</td><td class="num">${x.shortfall}</td><td class="num">${x.vacated}</td><td class="num">${usd(x.cost_total)}</td><td class="num">${usd(x.cost_with_backfill)}</td><td class="num">${x.longest_training_weeks} wk</td></tr>`).join('')}</table><p style="font-size:12px;color:#555">* a hiring pace above the bank's past ${data.pace.hires_per_month} a month, which recruiting would have to deliver. Each row is a full rerun of the same code.</p></div>`,
+      src: 'Source: the same run, repeated with the release cap searched from 0% to 100% and the hiring pace raised only where seats would stay empty.' },
     { k: 'Prove it resolves them', h: `Three things a person checks, then one button to approve.`,
       pic: `<ul class="checklist">${r.flags.map(f => `<li>${esc(f.text)}</li>`).join('')}<li>Approve the plan: the shortlist goes to HR and the course assignments go to the learning system. Nothing moves before that.</li></ul>`,
       src: 'Source: the run\'s flags. A tool that ranks employees for a move may fall under NYC Local Law 144; a question for the bank\'s lawyers.' },

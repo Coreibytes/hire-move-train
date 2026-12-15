@@ -1,33 +1,90 @@
-// The decision run, ported from hmt/decision.py. Pure function: decide(data, settings) -> result.
+// The decision run, ported from hmt/decision.py. Pure functions: decide(data, settings), sensitivity, scenarios.
 // tests/test_parity.py runs this under node and compares with the Python run for several settings.
 (function (root) {
+  const BOUNDS = {
+    seats: [1, 5000], months: [1, 120], cost_external_hire_usd: [0, 10000000], cost_training_per_person_usd: [0, 10000000],
+    cost_backfill_per_seat_usd: [0, 10000000], licence_study_weeks: [0, 260], near_depth: [1, 20], ready_min: [0, 99],
+    release_cap_pct: [0, 100], study_hours_per_week: [0.5, 80], hires_per_month: [0, 1000],
+  };
+  const INTEGER = new Set(['seats', 'months', 'near_depth', 'ready_min']);
+  const popcount = (x) => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
+
+  function validate(settings, nDwas) {
+    const errors = [];
+    for (const [k, [lo, hi0]] of Object.entries(BOUNDS)) {
+      if (!(k in settings)) continue;
+      const v = settings[k];
+      if (typeof v !== 'number' || Number.isNaN(v)) { errors.push(`${k}: must be a number`); continue; }
+      const hi = k === 'ready_min' ? nDwas : hi0;
+      if (v < lo || v > hi) errors.push(`${k}: must be between ${lo} and ${hi}, got ${v}`);
+      else if (INTEGER.has(k) && v !== Math.floor(v)) errors.push(`${k}: must be a whole number, got ${v}`);
+    }
+    return errors;
+  }
+
+  function bestPath(missingMask, needed, courses) {
+    if (needed <= 0) return [[], 0, 0];
+    const n = courses.length; let best = null;
+    for (let m = 1; m < (1 << n); m++) {
+      let cover = 0, hours = 0, count = 0;
+      for (let i = 0; i < n; i++) if ((m >> i) & 1) { cover |= courses[i][2]; hours += courses[i][1]; count++; }
+      const c = popcount(cover & missingMask);
+      if (c >= needed && (best === null || hours < best[1] || (hours === best[1] && count < best[3]))) best = [m, hours, c, count];
+    }
+    if (best === null) return null;
+    const ids = []; for (let i = 0; i < n; i++) if ((best[0] >> i) & 1) ids.push(courses[i][0]);
+    return [ids, best[1], best[2]];
+  }
+
   function decide(data, overrides) {
     const s = Object.assign({}, data.settings, overrides || {});
-    const seats = parseInt(s.seats), months = parseInt(s.months);
-    const nearDepth = parseInt(s.near_depth), readyMin = parseInt(s.ready_min);
-    const studyHpw = parseFloat(s.study_hours_per_week || 5);
-    const licenceWeeks = parseFloat(s.licence_study_weeks);
+    const targetIds = data.target.dwas.map(d => d.id);
+    const errors = validate(s, targetIds.length);
+    if (errors.length) throw new Error(errors.join('; '));
+    const seats = Math.trunc(s.seats), months = Math.trunc(s.months);
+    const nearDepth = Math.trunc(s.near_depth), readyMin = Math.trunc(s.ready_min);
+    const studyHpw = s.study_hours_per_week === undefined ? 5 : s.study_hours_per_week;
+    const licenceWeeks = s.licence_study_weeks;
     const weeksAvailable = months * 52 / 12;
-    const hireCost = parseFloat(s.cost_external_hire_usd), trainCost = parseFloat(s.cost_training_per_person_usd);
-    const releaseCap = parseFloat(s.release_cap_pct === undefined ? 25 : s.release_cap_pct) / 100;
-    const pace = parseFloat(s.hires_per_month === undefined ? data.pace.hires_per_month : s.hires_per_month);
+    const hireCost = s.cost_external_hire_usd, trainCost = s.cost_training_per_person_usd;
+    const backfillCost = s.cost_backfill_per_seat_usd === undefined ? 0 : s.cost_backfill_per_seat_usd;
+    const releaseCap = (s.release_cap_pct === undefined ? 25 : s.release_cap_pct) / 100;
+    const paceHistory = data.pace.hires_per_month;
+    const pace = s.hires_per_month === undefined ? paceHistory : s.hires_per_month;
+    const paceAssumed = Math.abs(pace - paceHistory) > 1e-9;
+
+    const bit = {}; targetIds.forEach((d, i) => bit[d] = i);
+    let courses = Object.entries(data.courses).map(([cid, c]) => [cid, c.hours, Array.from(new Set(c.teaches)).reduce((m, d) => d in bit ? m | (1 << bit[d]) : m, 0)]);
+    courses.sort((a, b) => a[0] < b[0] ? -1 : 1);
+    courses = courses.filter(c => c[2]);
+    const pathCache = new Map();
+
     const groups = { in_seat: [], move_now: [], train: [], too_far: [] };
     for (const p of data.people) {
       if (p.in_seat) { groups.in_seat.push({ employee_id: p.employee_id }); continue; }
       const near = p.near_index !== null && p.near_index <= nearDepth;
       if (!near) { groups.too_far.push({ employee_id: p.employee_id, job_id: p.job_id, why: p.near_index === null ? 'not near' : `near index ${p.near_index} > ${nearDepth}` }); continue; }
-      if (p.ready_exact >= readyMin && p.licence_ok) { groups.move_now.push({ employee_id: p.employee_id, job_id: p.job_id, near_index: p.near_index, ready: p.ready_exact, licence_dates: p.licence_dates }); continue; }
-      const weeks = p.course_hours_needed / studyHpw + (p.licence_ok ? 0 : licenceWeeks);
-      if (p.ready_after_courses >= readyMin && weeks <= weeksAvailable) {
-        groups.train.push({ employee_id: p.employee_id, job_id: p.job_id, near_index: p.near_index, ready: p.ready_exact, ready_after: p.ready_after_courses, courses: p.courses_needed, weeks: Math.round(weeks * 10) / 10, needs_licence: !p.licence_ok });
+      const needed = Math.max(0, readyMin - p.ready_exact);
+      if (needed === 0 && p.licence_ok) { groups.move_now.push({ employee_id: p.employee_id, job_id: p.job_id, near_index: p.near_index, ready: p.ready_exact, licence_dates: p.licence_dates }); continue; }
+      const missingMask = p.missing.reduce((m, d) => d in bit ? m | (1 << bit[d]) : m, 0);
+      const key = missingMask + ':' + needed;
+      if (!pathCache.has(key)) pathCache.set(key, bestPath(missingMask, needed, courses));
+      const path = pathCache.get(key);
+      if (path === null) { groups.too_far.push({ employee_id: p.employee_id, job_id: p.job_id, why: "not ready even after the catalogue's courses" }); continue; }
+      const [ids, hours, covered] = path;
+      const weeks = hours / studyHpw + (p.licence_ok ? 0 : licenceWeeks);
+      if (weeks <= weeksAvailable) {
+        groups.train.push({ employee_id: p.employee_id, job_id: p.job_id, near_index: p.near_index, ready: p.ready_exact, ready_after: p.ready_exact + covered, courses: ids, hours: Math.round(hours * 10) / 10, weeks: Math.round(weeks * 10) / 10, needs_licence: !p.licence_ok });
       } else {
-        groups.too_far.push({ employee_id: p.employee_id, job_id: p.job_id, why: p.ready_after_courses < readyMin ? "not ready even after the catalogue's courses" : `${Math.round(weeks)} weeks to ready, deadline ${Math.round(weeksAvailable)}` });
+        groups.too_far.push({ employee_id: p.employee_id, job_id: p.job_id, why: `${Math.round(weeks)} weeks to ready, deadline ${Math.round(weeksAvailable)}` });
       }
     }
     groups.train.sort((a, b) => a.weeks - b.weeks || (a.employee_id < b.employee_id ? -1 : 1));
     groups.move_now.sort((a, b) => a.near_index - b.near_index || b.ready - a.ready || (a.employee_id < b.employee_id ? -1 : 1));
-    const doNothingHires = Math.floor(pace * months + 0.5);
-    const doNothingGap = Math.max(0, seats - doNothingHires);
+
+    const hiresByDeadline = Math.floor(pace * months + 0.5);
+    const hiresHistory = Math.floor(paceHistory * months + 0.5);
+    const doNothingGap = Math.max(0, seats - hiresHistory);
     const cap = {}; for (const [jid, j] of Object.entries(data.jobs)) cap[jid] = Math.floor(j.headcount * releaseCap);
     const taken = {};
     const take = (rows, limit) => { const out = []; for (const x of rows) { if (out.length >= limit) break; if ((taken[x.job_id] || 0) < (cap[x.job_id] || 0)) { taken[x.job_id] = (taken[x.job_id] || 0) + 1; out.push(x); } } return out; };
@@ -35,46 +92,112 @@
     const train = take(groups.train, Math.max(0, seats - move.length));
     const cappedOut = groups.move_now.length + groups.train.length - move.length - train.length;
     const hireNeeded = Math.max(0, seats - move.length - train.length);
-    const hireFeasible = Math.min(hireNeeded, doNothingHires);
+    const hireFeasible = Math.min(hireNeeded, hiresByDeadline);
     const shortfall = hireNeeded - hireFeasible;
+    const filled = seats - shortfall;
+
     const vacated = {}; for (const x of move.concat(train)) vacated[x.job_id] = (vacated[x.job_id] || 0) + 1;
     const movedIds = new Set(move.concat(train).map(x => x.employee_id));
+    const allocatedIds = new Set();
     const backfill = [];
-    for (const [jid, n] of Object.entries(vacated).sort((a, b) => b[1] - a[1])) {
-      const vcode = data.jobs[jid].onet_code; const cands = {};
+    for (const [jid, n] of Object.entries(vacated).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) {
+      const vcode = data.jobs[jid].onet_code; const cands = [];
       for (const p of data.people) {
         if (movedIds.has(p.employee_id) || p.in_seat || p.job_id === jid) continue;
         const idx = (data.related_index[data.jobs[p.job_id].onet_code] || {})[vcode];
-        if (idx !== undefined && idx <= nearDepth) cands[p.job_id] = (cands[p.job_id] || 0) + 1;
+        if (idx !== undefined && idx <= nearDepth) cands.push([idx, p.employee_id, p.job_id]);
       }
-      backfill.push({ job_id: jid, title: data.jobs[jid].title, seats_left: n, nearby_people: Object.values(cands).reduce((a, b) => a + b, 0), from: Object.entries(cands).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ job_id: k, title: data.jobs[k].title, people: v })) });
+      cands.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+      const free = cands.filter(c => !allocatedIds.has(c[1]));
+      const chosen = free.slice(0, n);
+      for (const c of chosen) allocatedIds.add(c[1]);
+      const byJob = {}; for (const c of chosen) byJob[c[2]] = (byJob[c[2]] || 0) + 1;
+      backfill.push({ job_id: jid, title: data.jobs[jid].title, seats_left: n, candidates: cands.length, available: free.length, allocated: chosen.length, unfilled: n - chosen.length,
+        from: Object.entries(byJob).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k, v]) => ({ job_id: k, title: data.jobs[k].title, people: v })) });
     }
+    const vacatedTotal = Object.values(vacated).reduce((a, b) => a + b, 0);
+    const backfillAllocated = backfill.reduce((a, b) => a + b.allocated, 0);
+    const backfillUnfilled = vacatedTotal - backfillAllocated;
+
     const trainWeeks = train.length ? Math.max(...train.map(x => x.weeks)) : 0;
+    const trainHours = Math.round(train.reduce((a, x) => a + x.hours, 0) * 10) / 10;
     const cost = { move: 0, train: Math.round(train.length * trainCost), hire: Math.round(hireFeasible * hireCost) };
-    cost.total = cost.train + cost.hire; cost.all_hire_for_comparison = Math.round(seats * hireCost);
+    cost.total = cost.train + cost.hire; cost.filled_seats = filled;
+    cost.per_filled_seat = filled ? Math.round(cost.total / filled) : 0;
+    cost.same_outcome_all_hire = Math.round(filled * hireCost);
+    cost.all_hire_for_comparison = Math.round(seats * hireCost);
+    cost.backfill_optional = Math.round(vacatedTotal * backfillCost);
+    cost.total_with_backfill = cost.total + cost.backfill_optional;
+
+    const srcJobs = {}; for (const b of backfill) for (const f of b.from) srcJobs[f.title] = (srcJobs[f.title] || 0) + f.people;
+    const srcSorted = Object.entries(srcJobs).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    let refill;
+    if (vacatedTotal === 0) refill = 'Nobody moves under these settings, so no seat is vacated and nothing needs refilling.';
+    else if (backfillAllocated === 0) refill = `${vacatedTotal} seats are vacated and nobody nearby is available to refill them.`;
+    else refill = `${vacatedTotal} seats are vacated; ${backfillAllocated} can be refilled from nearby jobs, mostly ` + srcSorted.slice(0, 3).map(([t, n]) => `${t} (${n})`).join(', ') + (backfillUnfilled ? `; ${backfillUnfilled} would need outside hires.` : '.');
+    const paceLine = paceAssumed ? `an assumed pace of ${pace} hires a month (the bank's past pace is ${paceHistory})` : `the bank's past pace of ${pace} hires a month`;
     const sentence = `Move ${move.length}, train ${train.length}, hire ${hireFeasible}` + (shortfall ? `, and ${shortfall} seats stay empty at the deadline` : '');
     return {
       settings: s, answer: { move: move.length, train: train.length, hire: hireFeasible, shortfall }, sentence,
-      do_nothing: { hires_at_past_pace: doNothingHires, gap: doNothingGap, pace_per_month: pace },
+      do_nothing: { hires_at_past_pace: hiresHistory, gap: doNothingGap, pace_history: paceHistory, pace_per_month: pace, pace_assumed: paceAssumed, hires_by_deadline: hiresByDeadline },
       groups: { in_seat: groups.in_seat.length, move_now: groups.move_now.length, train: groups.train.length, too_far: groups.too_far.length }, group_rows: groups,
       plan: { move, train }, release_cap: { pct: releaseCap * 100, per_job: cap, candidates_held_back: Math.max(0, cappedOut) },
-      time: { longest_training_weeks: Math.round(trainWeeks * 10) / 10, weeks_available: Math.round(weeksAvailable * 10) / 10, avg_days_to_fill: data.pace.avg_days_to_fill },
-      cost, backfill,
+      time: { longest_training_weeks: Math.round(trainWeeks * 10) / 10, weeks_available: Math.round(weeksAvailable * 10) / 10, avg_days_to_fill: data.pace.avg_days_to_fill, course_hours_total: trainHours },
+      cost, backfill, backfill_summary: { vacated: vacatedTotal, allocated: backfillAllocated, unfilled: backfillUnfilled, jobs: Object.keys(vacated).length },
+      narrative: { refill, pace: paceLine },
       flags: [
         { flag: 'licences', text: `${move.filter(x => Object.keys(x.licence_dates).length).length} movers hold licences on file; a person must confirm each is still valid and registered with the bank's broker-dealer.` },
-        { flag: 'managers', text: `${Object.keys(vacated).length} jobs lose people; each manager must agree to the timing.` },
+        { flag: 'managers', text: Object.keys(vacated).length ? `${Object.keys(vacated).length} jobs lose people; each manager must agree to the timing.` : 'No job loses people under these settings.' },
         { flag: 'people', text: `${move.length + train.length} people are on the list; each must want the move. Nothing here is a decision about a person.` },
       ],
     };
   }
-  function sensitivity(data) {
-    const base = decide(data).answer; const out = []; const s = data.settings;
+
+  function sensitivity(data, overrides) {
+    const baseRun = decide(data, overrides); const base = baseRun.answer; const s = baseRun.settings;
+    const nDwas = data.target.dwas.length; const out = [];
     for (const [key, delta] of [['near_depth', -2], ['near_depth', 2], ['ready_min', -1], ['ready_min', 1], ['release_cap_pct', -10], ['release_cap_pct', 10]]) {
-      const v = (s[key] === undefined ? 25 : s[key]) + delta; const r = decide(data, { [key]: v }).answer;
+      let v = (s[key] === undefined ? 25 : s[key]) + delta;
+      const lo = BOUNDS[key][0], hi = key === 'ready_min' ? nDwas : BOUNDS[key][1];
+      v = Math.max(lo, Math.min(hi, v));
+      const o = Object.assign({}, overrides || {}); o[key] = v;
+      const r = decide(data, o).answer;
       out.push({ setting: key, value: v, move: r.move, train: r.train, hire: r.hire, shortfall: r.shortfall, shift: Math.abs(r.move - base.move) + Math.abs(r.train - base.train) });
     }
     return out;
   }
-  root.HMT = { decide, sensitivity };
+
+  function paceToFill(data, o) {
+    const r = decide(data, o);
+    if (r.answer.shortfall === 0) return r;
+    const months = Math.trunc(r.settings.months); const need = r.answer.hire + r.answer.shortfall;
+    let pace = Math.ceil(need / months * 100) / 100;
+    const o2 = Object.assign({}, o, { hires_per_month: pace });
+    let r2 = decide(data, o2);
+    while (r2.answer.shortfall > 0) { pace = Math.round((pace + 0.01) * 100) / 100; o2.hires_per_month = pace; r2 = decide(data, o2); }
+    return r2;
+  }
+  const row = (name, why, r) => ({ name, why, release_cap_pct: r.settings.release_cap_pct === undefined ? 25 : r.settings.release_cap_pct, hires_per_month: r.do_nothing.pace_per_month,
+    pace_assumed: r.do_nothing.pace_assumed, move: r.answer.move, train: r.answer.train, hire: r.answer.hire, shortfall: r.answer.shortfall,
+    vacated: r.backfill_summary.vacated, backfill_unfilled: r.backfill_summary.unfilled, cost_total: r.cost.total, cost_with_backfill: r.cost.total_with_backfill,
+    longest_training_weeks: r.time.longest_training_weeks });
+
+  function scenarios(data, overrides) {
+    const out = [row('Current settings', 'What the page shows now.', decide(data, overrides))];
+    const base = Object.assign({}, overrides || {}); delete base.hires_per_month; // alternatives start from the bank's past pace
+    out.push(row('Balanced', "Keep the bank's release cap; raise hiring only as far as needed to fill the rest.", paceToFill(data, base)));
+    let best = null;
+    for (let cap = 0; cap <= 100; cap += 5) {
+      const r = paceToFill(data, Object.assign({}, base, { release_cap_pct: cap }));
+      const key = [r.cost.total_with_backfill, r.backfill_summary.vacated, cap];
+      const less = best === null || key[0] < best[0][0] || (key[0] === best[0][0] && (key[1] < best[0][1] || (key[1] === best[0][1] && key[2] < best[0][2])));
+      if (less) best = [key, r];
+    }
+    out.push(row('Lowest direct cost', 'Search the release cap from 0% to 100%; raise hiring only where training cannot fill; cheapest including backfill.', best[1]));
+    out.push(row('Lowest disruption', 'Nobody moves; hire every seat, at whatever pace that takes.', paceToFill(data, Object.assign({}, base, { release_cap_pct: 0 }))));
+    return out;
+  }
+
+  root.HMT = { decide, sensitivity, scenarios, validate, BOUNDS };
   if (typeof module !== 'undefined') module.exports = root.HMT;
 })(typeof window !== 'undefined' ? window : globalThis);

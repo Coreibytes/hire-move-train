@@ -38,3 +38,10 @@ button.secondary { background: #fff; color: var(--navy); border: 1px solid var(-
 footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding: 14px 20px; }
 .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
 @media print { .noprint { display: none; } }
+
+.errors { background: #fdf0e6; border: 1px solid #c8601a; color: #7a3a0e; padding: 8px 12px; border-radius: 6px; margin-top: 10px; font-size: 14px; }
+input.bad { border-color: #c8601a; background: #fdf0e6; }
+.assumed { color: #c8601a; font-weight: 600; }
+tr.current td { background: #f3f6fa; }
+#scenarios { margin-top: 18px; }
+#scenarios td.small { font-size: 12.5px; }

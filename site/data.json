@@ -1,7 +1,7 @@
 {
 "label": "Unofficial practice model. Not affiliated with TechWolf. Sample bank, invented people as IDs, public data.",
 "bank": "Harbor Line Bank (invented)",
-"built": "2026-12-14T18:09:30+00:00",
+"built": "2026-12-15T01:05:48+00:00",
 "settings": {
 "bank": "Harbor Line Bank (invented)",
 "target_job_id": "J012",
@@ -15,11 +15,12 @@
 "licence_study_weeks": 12,
 "cost_external_hire_usd": 45000,
 "cost_training_per_person_usd": 9000,
+"cost_backfill_per_seat_usd": 2500,
 "near_depth": 10,
 "ready_min": 8,
 "release_cap_pct": 25,
 "study_hours_per_week": 5,
-"note": "Costs and the two settings are what the bank's HR lead types in. They are invented for this sample."
+"note": "Costs and the two settings are what the bank's HR lead types in. They are invented for this sample. The backfill cost is an optional per-seat allowance for refilling a vacated seat internally."
 },
 "sources": {
 "onet": "O*NET 31.0 (August 2026 release)",
@@ -26616,16 +26617,6 @@
 }
 ],
 "related_index": {
-"13-2051.00": {
-"13-2052.00": 1,
-"41-3031.00": 2,
-"13-2041.00": 6,
-"11-3031.00": 7,
-"13-2072.00": 8,
-"43-4011.00": 9,
-"13-2071.00": 11
-},
-"15-1252.00": {},
 "13-2041.00": {
 "13-2072.00": 2,
 "43-4131.00": 3,
@@ -26636,16 +26627,17 @@
 "11-3031.00": 12,
 "43-3071.00": 15
 },
-"11-3031.00": {
-"13-2051.00": 2,
-"13-2052.00": 3,
+"13-2071.00": {
+"13-2052.00": 1,
+"13-2072.00": 2,
 "13-2041.00": 4,
-"13-2072.00": 5,
+"43-4131.00": 5,
+"13-2051.00": 6,
 "41-3031.00": 7,
-"13-2071.00": 14,
-"43-4141.00": 15,
-"43-4011.00": 17,
-"43-3071.00": 20
+"11-3031.00": 9,
+"43-4141.00": 11,
+"43-4051.00": 14,
+"41-3021.00": 15
 },
 "43-4141.00": {
 "43-3071.00": 1,
@@ -26660,6 +26652,88 @@
 "13-2051.00": 14,
 "13-2041.00": 15,
 "41-3021.00": 19
+},
+"13-1041.00": {},
+"13-2051.00": {
+"13-2052.00": 1,
+"41-3031.00": 2,
+"13-2041.00": 6,
+"11-3031.00": 7,
+"13-2072.00": 8,
+"43-4011.00": 9,
+"13-2071.00": 11
+},
+"43-4011.00": {
+"41-3031.00": 1,
+"43-4141.00": 2,
+"43-4051.00": 4,
+"43-3071.00": 5,
+"43-4131.00": 8,
+"13-2051.00": 11,
+"13-2052.00": 12,
+"13-2072.00": 14,
+"11-3031.00": 15,
+"13-2041.00": 18
+},
+"41-3031.00": {
+"13-2051.00": 1,
+"13-2052.00": 2,
+"43-4011.00": 4,
+"13-2072.00": 6,
+"43-4141.00": 7,
+"13-2041.00": 9,
+"43-3071.00": 12,
+"13-2071.00": 13,
+"11-3031.00": 14,
+"41-3021.00": 19
+},
+"13-2052.00": {
+"13-2051.00": 1,
+"13-2071.00": 2,
+"41-3031.00": 3,
+"13-2072.00": 6,
+"11-3031.00": 8,
+"41-3021.00": 9,
+"13-2041.00": 11,
+"43-4011.00": 15,
+"43-4141.00": 16,
+"43-4131.00": 17
+},
+"15-1252.00": {},
+"11-3031.00": {
+"13-2051.00": 2,
+"13-2052.00": 3,
+"13-2041.00": 4,
+"13-2072.00": 5,
+"41-3031.00": 7,
+"13-2071.00": 14,
+"43-4141.00": 15,
+"43-4011.00": 17,
+"43-3071.00": 20
+},
+"13-2072.00": {
+"43-4131.00": 1,
+"13-2071.00": 2,
+"13-2041.00": 3,
+"13-2052.00": 5,
+"41-3031.00": 6,
+"11-3031.00": 7,
+"13-2051.00": 8,
+"43-4141.00": 9,
+"43-4011.00": 11,
+"43-3071.00": 13,
+"41-3021.00": 14
+},
+"43-4131.00": {
+"13-2072.00": 1,
+"13-2041.00": 3,
+"13-2071.00": 4,
+"43-4141.00": 7,
+"43-4011.00": 8,
+"41-3031.00": 10,
+"13-2052.00": 11,
+"43-3071.00": 12,
+"11-3031.00": 14
 },
 "43-4051.00": {
 "43-4141.00": 5,
@@ -26679,19 +26753,6 @@
 "11-3031.00": 19,
 "13-2041.00": 20
 },
-"13-1041.00": {},
-"41-3031.00": {
-"13-2051.00": 1,
-"13-2052.00": 2,
-"43-4011.00": 4,
-"13-2072.00": 6,
-"43-4141.00": 7,
-"13-2041.00": 9,
-"43-3071.00": 12,
-"13-2071.00": 13,
-"11-3031.00": 14,
-"41-3021.00": 19
-},
 "43-3071.00": {
 "43-4141.00": 1,
 "43-4011.00": 5,
@@ -26700,66 +26761,6 @@
 "43-4051.00": 11,
 "13-2041.00": 12,
 "13-2072.00": 13,
-"11-3031.00": 14
-},
-"13-2072.00": {
-"43-4131.00": 1,
-"13-2071.00": 2,
-"13-2041.00": 3,
-"13-2052.00": 5,
-"41-3031.00": 6,
-"11-3031.00": 7,
-"13-2051.00": 8,
-"43-4141.00": 9,
-"43-4011.00": 11,
-"43-3071.00": 13,
-"41-3021.00": 14
-},
-"13-2071.00": {
-"13-2052.00": 1,
-"13-2072.00": 2,
-"13-2041.00": 4,
-"43-4131.00": 5,
-"13-2051.00": 6,
-"41-3031.00": 7,
-"11-3031.00": 9,
-"43-4141.00": 11,
-"43-4051.00": 14,
-"41-3021.00": 15
-},
-"13-2052.00": {
-"13-2051.00": 1,
-"13-2071.00": 2,
-"41-3031.00": 3,
-"13-2072.00": 6,
-"11-3031.00": 8,
-"41-3021.00": 9,
-"13-2041.00": 11,
-"43-4011.00": 15,
-"43-4141.00": 16,
-"43-4131.00": 17
-},
-"43-4011.00": {
-"41-3031.00": 1,
-"43-4141.00": 2,
-"43-4051.00": 4,
-"43-3071.00": 5,
-"43-4131.00": 8,
-"13-2051.00": 11,
-"13-2052.00": 12,
-"13-2072.00": 14,
-"11-3031.00": 15,
-"13-2041.00": 18
-},
-"43-4131.00": {
-"13-2072.00": 1,
-"13-2041.00": 3,
-"13-2071.00": 4,
-"43-4141.00": 7,
-"43-4011.00": 8,
-"41-3031.00": 10,
-"13-2052.00": 11,
-"43-3071.00": 12,
 "11-3031.00": 14
 }
 },
@@ -26774,7 +26775,10 @@
 "do_nothing": {
 "hires_at_past_pace": 22,
 "gap": 98,
-"pace_per_month": 1.21
+"pace_history": 1.21,
+"pace_per_month": 1.21,
+"pace_assumed": false,
+"hires_by_deadline": 22
 },
 "groups": {
 "in_seat": 12,
@@ -26787,12 +26791,28 @@
 "train": 567000,
 "hire": 990000,
 "total": 1557000,
-"all_hire_for_comparison": 5400000
+"filled_seats": 87,
+"per_filled_seat": 17897,
+"same_outcome_all_hire": 3915000,
+"all_hire_for_comparison": 5400000,
+"backfill_optional": 162500,
+"total_with_backfill": 1719500
 },
 "time": {
-"longest_training_weeks": 26.2,
+"longest_training_weeks": 16.2,
 "weeks_available": 78.0,
-"avg_days_to_fill": 75
+"avg_days_to_fill": 75,
+"course_hours_total": 254.0
+},
+"backfill_summary": {
+"vacated": 65,
+"allocated": 65,
+"unfilled": 0,
+"jobs": 13
+},
+"narrative": {
+"refill": "65 seats are vacated; 65 can be refilled from nearby jobs, mostly Loan Processor (15), Wealth Client Service Associate (12), Associate Financial Advisor (8).",
+"pace": "the bank's past pace of 1.21 hires a month"
 }
 },
 "sensitivity": [
@@ -26849,6 +26869,72 @@
 "hire": 22,
 "shortfall": 4,
 "shift": 29
+}
+],
+"scenarios": [
+{
+"name": "Current settings",
+"why": "What the page shows now.",
+"release_cap_pct": 25,
+"hires_per_month": 1.21,
+"pace_assumed": false,
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33,
+"vacated": 65,
+"backfill_unfilled": 0,
+"cost_total": 1557000,
+"cost_with_backfill": 1719500,
+"longest_training_weeks": 16.2
+},
+{
+"name": "Balanced",
+"why": "Keep the bank's release cap; raise hiring only as far as needed to fill the rest.",
+"release_cap_pct": 25,
+"hires_per_month": 3.06,
+"pace_assumed": true,
+"move": 2,
+"train": 63,
+"hire": 55,
+"shortfall": 0,
+"vacated": 65,
+"backfill_unfilled": 0,
+"cost_total": 3042000,
+"cost_with_backfill": 3204500,
+"longest_training_weeks": 16.2
+},
+{
+"name": "Lowest direct cost",
+"why": "Search the release cap from 0% to 100%; raise hiring only where training cannot fill; cheapest including backfill.",
+"release_cap_pct": 90,
+"hires_per_month": 1.21,
+"pace_assumed": false,
+"move": 11,
+"train": 109,
+"hire": 0,
+"shortfall": 0,
+"vacated": 120,
+"backfill_unfilled": 2,
+"cost_total": 981000,
+"cost_with_backfill": 1281000,
+"longest_training_weeks": 12.8
+},
+{
+"name": "Lowest disruption",
+"why": "Nobody moves; hire every seat, at whatever pace that takes.",
+"release_cap_pct": 0,
+"hires_per_month": 6.67,
+"pace_assumed": true,
+"move": 0,
+"train": 0,
+"hire": 120,
+"shortfall": 0,
+"vacated": 0,
+"backfill_unfilled": 0,
+"cost_total": 5400000,
+"cost_with_backfill": 5400000,
+"longest_training_weeks": 0
 }
 ],
 "door_check": {
@@ -27559,7 +27645,7 @@
 },
 {
 "step": "6. The run",
-"detail": "Move 2, train 63, hire 22, and 33 seats stay empty at the deadline. Past pace 1.21 hires a month from 29 filled requisitions over 24 months, average 75 days to fill.",
+"detail": "Move 2, train 63, hire 22, and 33 seats stay empty at the deadline. The bank's past pace is 1.21 hires a month from 29 filled requisitions over 24 months, average 75 days to fill. (The page rewrites this line from the active settings.)",
 "source": "bank_requisition_dates.csv; hmt/decision.py"
 },
 {
@@ -27572,7 +27658,9 @@
 "It assumes a person did every activity of each job they held and finished every course they were marked as finishing. Real work data (tickets, projects, notes) would replace that assumption; that is what TechWolf's product infers from.",
 "Activities come from a public list tied to standard occupations, not from the bank's own skills. One reviewer's choice for 'Personal Banker' (securities agent, not new-accounts clerk) moves 70 people.",
 "Licences on file may have lapsed or not be registered with the bank's broker-dealer; the run flags them, it does not verify them.",
-"The past hiring pace is from 24 months of requisitions; a bigger recruiting budget changes it, and the page lets you type a new pace.",
+"The past hiring pace is from 24 months of requisitions; a bigger recruiting budget changes it, and the page lets you type an assumed pace, which every output then labels as assumed.",
+"The training path is the cheapest set of catalogue courses that reaches the ready threshold, by hours. The catalogue has no prerequisites; a real one would, and the path would have to respect them. Nobody is assigned a course beyond the threshold, so the hours are a floor, not a development plan.",
+"The optional backfill cost is a flat per-seat allowance typed by the HR lead. It is not a cascade: the people who refill a vacated seat leave their own seat, and the run does not chase that second ring.",
 "Nothing here is a decision about a person. The run produces a shortlist for managers and the people themselves to answer. A tool that ranks employees for a move can fall under New York City Local Law 144 (bias audit and notice for automated employment decision tools); that is a question for the bank's lawyers before any use."
 ]
 }

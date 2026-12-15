@@ -13,6 +13,7 @@ def build_data(folder: str) -> dict:
     ctx["related_index"] = {c: {x["code"]: x["index"] for x in v} for c, v in rel.items()}
     run = decision.run(ctx)
     sens = decision.sensitivity(ctx)
+    scen = decision.scenarios(ctx)
     good = door_check.check_delivery(folder)
     bad = door_check.check_delivery(os.path.join(HERE, "data", "sample_bank_broken"))
     sugg = json.load(open(os.path.join(folder, "job_link_suggestions.json"), encoding="utf-8"))["suggestions"]
@@ -25,7 +26,7 @@ def build_data(folder: str) -> dict:
         {"step": "3. What each job needs", "detail": f"The target occupation has {len(ctx['target']['dwas'])} work activities and {len(ctx['target']['tasks'])} tasks in O*NET. Each bank job gets the activities of its confirmed occupation.", "source": "O*NET 31.0 Tasks to DWAs, Task Statements, GWAs to IWAs to DWAs"},
         {"step": "4. What each person has shown", "detail": f"{ctx['counts']['history']} internal work history rows and {ctx['counts']['learning']} finished courses give each of {ctx['counts']['employees']} people a set of shown activities; {ctx['counts']['certs']} certificates give the licence facts.", "source": "TechWolf_Internal_Work_History, TechWolf_Learning_History, TechWolf_Certification, course_activity_tags.csv"},
         {"step": "5. Who is near", "detail": f"A person is near when O*NET's related list for a job they hold or held names {ctx['target']['onet_title']} at index <= {ctx['settings']['near_depth']}. Near: {run['groups']['move_now'] + run['groups']['train']} of {ctx['counts']['employees'] - run['groups']['in_seat']} people not already in the seat (before the deadline and release-cap checks).", "source": "O*NET 31.0 Related Occupations"},
-        {"step": "6. The run", "detail": run["sentence"] + f". Past pace {ctx['pace']['hires_per_month']} hires a month from {ctx['pace']['filled_last_period']} filled requisitions over {ctx['pace']['months_span']} months, average {ctx['pace']['avg_days_to_fill']} days to fill.", "source": "bank_requisition_dates.csv; hmt/decision.py"},
+        {"step": "6. The run", "detail": run["sentence"] + f". The bank's past pace is {ctx['pace']['hires_per_month']} hires a month from {ctx['pace']['filled_last_period']} filled requisitions over {ctx['pace']['months_span']} months, average {ctx['pace']['avg_days_to_fill']} days to fill. (The page rewrites this line from the active settings.)", "source": "bank_requisition_dates.csv; hmt/decision.py"},
         {"step": "7. Market", "detail": "Pay and the ten-year outlook attach to each job through its occupation code.", "source": "BLS Occupational Outlook Handbook, May 2025 pay, 2025-35 projections, retrieved 2026-12-14"},
     ]
     return {
@@ -33,14 +34,16 @@ def build_data(folder: str) -> dict:
         "bank": ctx["bank"], "built": ctx["built"], "settings": ctx["settings"], "sources": ctx["sources"], "counts": ctx["counts"], "pace": ctx["pace"],
         "target": ctx["target"], "jobs": ctx["jobs"], "courses": ctx["courses"], "people": people,
         "related_index": {c: {k: v for k, v in ctx["related_index"].get(c, {}).items() if k in job_codes} for c in job_codes},
-        "python_run": {"answer": run["answer"], "sentence": run["sentence"], "do_nothing": run["do_nothing"], "groups": run["groups"], "cost": run["cost"], "time": run["time"]},
-        "sensitivity": sens, "door_check": {"good": good, "broken": {"passed": bad["passed"], "findings": bad["findings"]}},
+        "python_run": {"answer": run["answer"], "sentence": run["sentence"], "do_nothing": run["do_nothing"], "groups": run["groups"], "cost": run["cost"], "time": run["time"], "backfill_summary": run["backfill_summary"], "narrative": run["narrative"]},
+        "sensitivity": sens, "scenarios": scen, "door_check": {"good": good, "broken": {"passed": bad["passed"], "findings": bad["findings"]}},
         "link_suggestions": sugg, "score_test": score, "evidence": evidence,
         "cannot_tell": [
             "It assumes a person did every activity of each job they held and finished every course they were marked as finishing. Real work data (tickets, projects, notes) would replace that assumption; that is what TechWolf's product infers from.",
             "Activities come from a public list tied to standard occupations, not from the bank's own skills. One reviewer's choice for 'Personal Banker' (securities agent, not new-accounts clerk) moves 70 people.",
             "Licences on file may have lapsed or not be registered with the bank's broker-dealer; the run flags them, it does not verify them.",
-            "The past hiring pace is from 24 months of requisitions; a bigger recruiting budget changes it, and the page lets you type a new pace.",
+            "The past hiring pace is from 24 months of requisitions; a bigger recruiting budget changes it, and the page lets you type an assumed pace, which every output then labels as assumed.",
+            "The training path is the cheapest set of catalogue courses that reaches the ready threshold, by hours. The catalogue has no prerequisites; a real one would, and the path would have to respect them. Nobody is assigned a course beyond the threshold, so the hours are a floor, not a development plan.",
+            "The optional backfill cost is a flat per-seat allowance typed by the HR lead. It is not a cascade: the people who refill a vacated seat leave their own seat, and the run does not chase that second ring.",
             "Nothing here is a decision about a person. The run produces a shortlist for managers and the people themselves to answer. A tool that ranks employees for a move can fall under New York City Local Law 144 (bias audit and notice for automated employment decision tools); that is a question for the bank's lawyers before any use.",
         ],
     }
