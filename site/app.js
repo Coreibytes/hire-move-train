@@ -36,6 +36,7 @@
   function syncInputs() { document.querySelectorAll('#fields input').forEach(i => { i.value = S[i.dataset.k]; }); }
   $('fields').addEventListener('input', (e) => { const k = e.target.dataset.k; if (!k) return; S[k] = parseFloat(e.target.value); if (check()) render(); });
   $('reset-btn').onclick = () => { for (const k of KEYS) S[k] = data.settings[k]; S.hires_per_month = data.pace.hires_per_month; syncInputs(); check(); render(); };
+  $('hero').addEventListener('click', (e) => { if (e.target.id === 'back-default') $('reset-btn').click(); });
   $('unblock-btn').onclick = () => { state.source = 'clean'; render(); };
 
   const settingsQuery = () => { const p = new URLSearchParams(); for (const k of KEYS) p.set(k, S[k]); return p.toString(); };
@@ -46,7 +47,8 @@
     const a = r.answer, seats = S.seats, dn = r.do_nothing, bs = r.backfill_summary, c = r.cost;
     const dnHires = Math.min(seats, dn.hires_at_past_pace);
     const people = a.move + a.train;
-    $('hero').innerHTML = `
+    const changed = KEYS.some(k => S[k] !== (k === 'hires_per_month' ? data.pace.hires_per_month : data.settings[k]));
+    $('hero').innerHTML = `${changed ? '<div class="changed">These are changed settings, not the bank\'s figures. <button class="secondary" id="back-default">Back to the bank\'s figures</button></div>' : ''}
       <div class="need">${esc(data.bank.replace(' (invented)', ''))} needs <b>${seats}</b> more ${esc(data.target.title)}s in <b>${S.months}</b> months.</div>
       <h2 class="answer">${esc(r.sentence)}.</h2>
       <div class="rowlabel">The plan</div>
@@ -182,7 +184,7 @@
     const onList = r.answer.move + r.answer.train;
     $('adoption').innerHTML = onList === 0 ? '' : `<h3>Making it stick: the adoption plan for this run</h3>
       <ol class="plain">
-        <li><strong>Before anything goes out.</strong> The bank names one change and communications lead. Without that owner, the list is a spreadsheet, not a programme.</li>
+        <li><strong>Before anything goes out.</strong> The bank names one change and communications lead. Without that owner, the list stays a spreadsheet.</li>
         <li><strong>Managers first (${r.backfill_summary.jobs} jobs lose people).</strong> Each manager confirms the timing and sees who could refill their seats (${r.backfill_summary.allocated} of ${r.backfill_summary.vacated} can be refilled within the cap).</li>
         <li><strong>Then the people (${onList} on the list).</strong> Each is invited and decides. The ${r.answer.train} trainees get their shortest path (${fmt(r.time.course_hours_total)} course hours in all, longest ${r.time.longest_training_weeks} weeks).</li>
         <li><strong>What "adopted" means.</strong> Managers who confirmed on time, people who accepted, courses finished, licence exams passed, vacated seats refilled. Reviewed weekly with the change lead for the ${S.months} months. Targets are set with the bank.</li>

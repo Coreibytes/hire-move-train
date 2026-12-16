@@ -266,6 +266,7 @@ def scenarios(ctx: dict, overrides: dict | None = None) -> list[dict]:
     current = run(ctx, overrides)
     out = [_row("Current settings", "What the page shows now.", current)]
     base = dict(overrides or {}); base.pop("hires_per_month", None)  # alternatives start from the bank's past pace
+    base["release_cap_pct"] = ctx["settings"].get("release_cap_pct", 25)  # and the bank's own cap, whatever the page currently shows
     balanced = _pace_to_fill(ctx, base)
     out.append(_row("Balanced", "Keep the bank's release cap; raise hiring only as far as needed to fill the rest.", balanced))
     best = None

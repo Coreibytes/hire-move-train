@@ -216,6 +216,7 @@
   function scenarios(data, overrides) {
     const out = [row('Current settings', 'What the page shows now.', decide(data, overrides))];
     const base = Object.assign({}, overrides || {}); delete base.hires_per_month; // alternatives start from the bank's past pace
+    base.release_cap_pct = data.settings.release_cap_pct; // and the bank's own cap, whatever the page currently shows
     out.push(row('Balanced', "Keep the bank's release cap; raise hiring only as far as needed to fill the rest.", paceToFill(data, base)));
     let best = null;
     for (let cap = 0; cap <= 100; cap += 5) {

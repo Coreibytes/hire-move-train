@@ -154,3 +154,13 @@ def test_scenarios_all_fill_the_seats_and_keep_the_current_row():
     assert sc[1]["hires_per_month"] == 3.06 and sc[1]["pace_assumed"]
     assert sc[3]["vacated"] == 0 and sc[3]["hire"] == 120
     assert sc[2]["cost_with_backfill"] <= min(sc[1]["cost_with_backfill"], sc[3]["cost_with_backfill"])
+
+
+def test_scenarios_do_not_depend_on_which_scenario_is_showing():
+    from hmt import decision
+    ctx = _ctx() if "_ctx" in globals() else None
+    if ctx is None:
+        return
+    a = [r["name"] + str((r["move"], r["train"], r["hire"])) for r in decision.scenarios(ctx, {})[1:]]
+    b = [r["name"] + str((r["move"], r["train"], r["hire"])) for r in decision.scenarios(ctx, {"release_cap_pct": 0, "hires_per_month": 6.67})[1:]]
+    assert a == b
