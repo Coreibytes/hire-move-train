@@ -1,7 +1,7 @@
 {
 "label": "Unofficial practice model. Not affiliated with TechWolf. Sample bank, invented people as IDs, public data.",
 "bank": "Harbor Line Bank (invented)",
-"built": "2026-12-15T01:05:48+00:00",
+"built": "2026-12-16T15:53:00+00:00",
 "settings": {
 "bank": "Harbor Line Bank (invented)",
 "target_job_id": "J012",
@@ -384,7 +384,7 @@
 "family": "Retail Branch Network",
 "onet_code": "41-3031.00",
 "onet_title": "Securities, Commodities, and Financial Services Sales Agents",
-"link_note": "O*NET files Personal Banker under both 41-3031.00 and 43-4141.00 (New Accounts Clerks); model's first pick was Tellers. Chose 41-3031.00 because the bank's description includes recommending investment products. This choice moves every banker in the answer; the alternative is shown on the page.",
+"link_note": "O*NET files Personal Banker under both 41-3031.00 and 43-4141.00 (New Accounts Clerks); model's first pick was Tellers. Chose 41-3031.00 because the bank's description includes recommending investment products. The link-impact table on the page shows how many people each alternative would move.",
 "dwas": [
 "4.A.1.a.1.d.6",
 "4.A.1.a.1.n.2",
@@ -26617,28 +26617,6 @@
 }
 ],
 "related_index": {
-"13-2041.00": {
-"13-2072.00": 2,
-"43-4131.00": 3,
-"13-2071.00": 4,
-"13-2051.00": 5,
-"13-2052.00": 6,
-"41-3031.00": 10,
-"11-3031.00": 12,
-"43-3071.00": 15
-},
-"13-2071.00": {
-"13-2052.00": 1,
-"13-2072.00": 2,
-"13-2041.00": 4,
-"43-4131.00": 5,
-"13-2051.00": 6,
-"41-3031.00": 7,
-"11-3031.00": 9,
-"43-4141.00": 11,
-"43-4051.00": 14,
-"41-3021.00": 15
-},
 "43-4141.00": {
 "43-3071.00": 1,
 "43-4011.00": 2,
@@ -26653,27 +26631,36 @@
 "13-2041.00": 15,
 "41-3021.00": 19
 },
-"13-1041.00": {},
-"13-2051.00": {
-"13-2052.00": 1,
-"41-3031.00": 2,
-"13-2041.00": 6,
-"11-3031.00": 7,
-"13-2072.00": 8,
-"43-4011.00": 9,
-"13-2071.00": 11
+"43-4051.00": {
+"43-4141.00": 5,
+"43-4011.00": 8,
+"41-3021.00": 16,
+"43-3071.00": 19
 },
-"43-4011.00": {
-"41-3031.00": 1,
-"43-4141.00": 2,
-"43-4051.00": 4,
-"43-3071.00": 5,
-"43-4131.00": 8,
-"13-2051.00": 11,
-"13-2052.00": 12,
-"13-2072.00": 14,
-"11-3031.00": 15,
-"13-2041.00": 18
+"13-2072.00": {
+"43-4131.00": 1,
+"13-2071.00": 2,
+"13-2041.00": 3,
+"13-2052.00": 5,
+"41-3031.00": 6,
+"11-3031.00": 7,
+"13-2051.00": 8,
+"43-4141.00": 9,
+"43-4011.00": 11,
+"43-3071.00": 13,
+"41-3021.00": 14
+},
+"41-3021.00": {
+"43-4051.00": 3,
+"13-2052.00": 4,
+"41-3031.00": 5,
+"13-2072.00": 7,
+"13-2071.00": 9,
+"13-2051.00": 10,
+"43-4141.00": 14,
+"43-4131.00": 15,
+"11-3031.00": 19,
+"13-2041.00": 20
 },
 "41-3031.00": {
 "13-2051.00": 1,
@@ -26699,31 +26686,6 @@
 "43-4141.00": 16,
 "43-4131.00": 17
 },
-"15-1252.00": {},
-"11-3031.00": {
-"13-2051.00": 2,
-"13-2052.00": 3,
-"13-2041.00": 4,
-"13-2072.00": 5,
-"41-3031.00": 7,
-"13-2071.00": 14,
-"43-4141.00": 15,
-"43-4011.00": 17,
-"43-3071.00": 20
-},
-"13-2072.00": {
-"43-4131.00": 1,
-"13-2071.00": 2,
-"13-2041.00": 3,
-"13-2052.00": 5,
-"41-3031.00": 6,
-"11-3031.00": 7,
-"13-2051.00": 8,
-"43-4141.00": 9,
-"43-4011.00": 11,
-"43-3071.00": 13,
-"41-3021.00": 14
-},
 "43-4131.00": {
 "13-2072.00": 1,
 "13-2041.00": 3,
@@ -26735,23 +26697,49 @@
 "43-3071.00": 12,
 "11-3031.00": 14
 },
-"43-4051.00": {
-"43-4141.00": 5,
-"43-4011.00": 8,
-"41-3021.00": 16,
-"43-3071.00": 19
+"11-3031.00": {
+"13-2051.00": 2,
+"13-2052.00": 3,
+"13-2041.00": 4,
+"13-2072.00": 5,
+"41-3031.00": 7,
+"13-2071.00": 14,
+"43-4141.00": 15,
+"43-4011.00": 17,
+"43-3071.00": 20
 },
-"41-3021.00": {
-"43-4051.00": 3,
-"13-2052.00": 4,
-"41-3031.00": 5,
-"13-2072.00": 7,
-"13-2071.00": 9,
-"13-2051.00": 10,
-"43-4141.00": 14,
-"43-4131.00": 15,
-"11-3031.00": 19,
-"13-2041.00": 20
+"13-1041.00": {},
+"13-2051.00": {
+"13-2052.00": 1,
+"41-3031.00": 2,
+"13-2041.00": 6,
+"11-3031.00": 7,
+"13-2072.00": 8,
+"43-4011.00": 9,
+"13-2071.00": 11
+},
+"15-1252.00": {},
+"13-2041.00": {
+"13-2072.00": 2,
+"43-4131.00": 3,
+"13-2071.00": 4,
+"13-2051.00": 5,
+"13-2052.00": 6,
+"41-3031.00": 10,
+"11-3031.00": 12,
+"43-3071.00": 15
+},
+"13-2071.00": {
+"13-2052.00": 1,
+"13-2072.00": 2,
+"13-2041.00": 4,
+"43-4131.00": 5,
+"13-2051.00": 6,
+"41-3031.00": 7,
+"11-3031.00": 9,
+"43-4141.00": 11,
+"43-4051.00": 14,
+"41-3021.00": 15
 },
 "43-3071.00": {
 "43-4141.00": 1,
@@ -26762,6 +26750,18 @@
 "13-2041.00": 12,
 "13-2072.00": 13,
 "11-3031.00": 14
+},
+"43-4011.00": {
+"41-3031.00": 1,
+"43-4141.00": 2,
+"43-4051.00": 4,
+"43-3071.00": 5,
+"43-4131.00": 8,
+"13-2051.00": 11,
+"13-2052.00": 12,
+"13-2072.00": 14,
+"11-3031.00": 15,
+"13-2041.00": 18
 }
 },
 "python_run": {
@@ -26935,6 +26935,794 @@
 "cost_total": 5400000,
 "cost_with_backfill": 5400000,
 "longest_training_weeks": 0
+}
+],
+"link_impact": [
+{
+"job_id": "J001",
+"title": "Teller",
+"chosen_code": "43-3071.00",
+"chosen_title": "Tellers",
+"headcount": 170,
+"alternatives": [
+{
+"code": "49-2011.00",
+"title": "Computer, Automated Teller, and Office Machine Repairers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 12,
+"headcount_affected": 170
+}
+],
+"max_people_moved": 12
+},
+{
+"job_id": "J002",
+"title": "Senior Teller",
+"chosen_code": "43-3071.00",
+"chosen_title": "Tellers",
+"headcount": 40,
+"alternatives": [
+{
+"code": "13-2054.00",
+"title": "Financial Risk Specialists",
+"answer": {
+"move": 2,
+"train": 73,
+"hire": 22,
+"shortfall": 23
+},
+"people_moved": 10,
+"headcount_affected": 40
+},
+{
+"code": "49-2011.00",
+"title": "Computer, Automated Teller, and Office Machine Repairers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 4,
+"headcount_affected": 40
+}
+],
+"max_people_moved": 10
+},
+{
+"job_id": "J003",
+"title": "Personal Banker",
+"chosen_code": "41-3031.00",
+"chosen_title": "Securities, Commodities, and Financial Services Sales Agents",
+"headcount": 70,
+"alternatives": [
+{
+"code": "43-4141.00",
+"title": "New Accounts Clerks",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 4,
+"headcount_affected": 70
+},
+{
+"code": "43-3071.00",
+"title": "Tellers",
+"answer": {
+"move": 2,
+"train": 59,
+"hire": 22,
+"shortfall": 37
+},
+"people_moved": 32,
+"headcount_affected": 70
+},
+{
+"code": "13-2052.00",
+"title": "Personal Financial Advisors",
+"answer": {
+"move": 6,
+"train": 59,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 42,
+"headcount_affected": 70
+},
+{
+"code": "13-2072.00",
+"title": "Loan Officers",
+"answer": {
+"move": 6,
+"train": 59,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 42,
+"headcount_affected": 70
+}
+],
+"max_people_moved": 42
+},
+{
+"job_id": "J004",
+"title": "Relationship Banker",
+"chosen_code": "41-3031.00",
+"chosen_title": "Securities, Commodities, and Financial Services Sales Agents",
+"headcount": 30,
+"alternatives": [
+{
+"code": "43-4141.00",
+"title": "New Accounts Clerks",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 4,
+"headcount_affected": 30
+},
+{
+"code": "43-3071.00",
+"title": "Tellers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 10,
+"headcount_affected": 30
+},
+{
+"code": "13-2072.00",
+"title": "Loan Officers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 8,
+"headcount_affected": 30
+},
+{
+"code": "13-2052.00",
+"title": "Personal Financial Advisors",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 8,
+"headcount_affected": 30
+}
+],
+"max_people_moved": 10
+},
+{
+"job_id": "J005",
+"title": "New Accounts Representative",
+"chosen_code": "43-4141.00",
+"chosen_title": "New Accounts Clerks",
+"headcount": 20,
+"alternatives": [
+{
+"code": "43-3011.00",
+"title": "Bill and Account Collectors",
+"answer": {
+"move": 2,
+"train": 58,
+"hire": 22,
+"shortfall": 38
+},
+"people_moved": 5,
+"headcount_affected": 20
+},
+{
+"code": "43-4051.00",
+"title": "Customer Service Representatives",
+"answer": {
+"move": 2,
+"train": 58,
+"hire": 22,
+"shortfall": 38
+},
+"people_moved": 5,
+"headcount_affected": 20
+}
+],
+"max_people_moved": 5
+},
+{
+"job_id": "J006",
+"title": "Customer Service Representative",
+"chosen_code": "43-4051.00",
+"chosen_title": "Customer Service Representatives",
+"headcount": 50,
+"alternatives": [
+{
+"code": "29-2099.08",
+"title": "Patient Representatives",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 50
+},
+{
+"code": "43-9061.00",
+"title": "Office Clerks, General",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 50
+}
+],
+"max_people_moved": 0
+},
+{
+"job_id": "J007",
+"title": "Loan Officer",
+"chosen_code": "13-2072.00",
+"chosen_title": "Loan Officers",
+"headcount": 40,
+"alternatives": [
+{
+"code": "43-4131.00",
+"title": "Loan Interviewers and Clerks",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 6,
+"headcount_affected": 40
+},
+{
+"code": "13-2071.00",
+"title": "Credit Counselors",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 40
+}
+],
+"max_people_moved": 6
+},
+{
+"job_id": "J008",
+"title": "Mortgage Loan Originator",
+"chosen_code": "13-2072.00",
+"chosen_title": "Loan Officers",
+"headcount": 20,
+"alternatives": [
+{
+"code": "43-4131.00",
+"title": "Loan Interviewers and Clerks",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 6,
+"headcount_affected": 20
+},
+{
+"code": "41-9021.00",
+"title": "Real Estate Brokers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 6,
+"headcount_affected": 20
+}
+],
+"max_people_moved": 6
+},
+{
+"job_id": "J009",
+"title": "Loan Processor",
+"chosen_code": "43-4131.00",
+"chosen_title": "Loan Interviewers and Clerks",
+"headcount": 20,
+"alternatives": [
+{
+"code": "13-2072.00",
+"title": "Loan Officers",
+"answer": {
+"move": 2,
+"train": 70,
+"hire": 22,
+"shortfall": 26
+},
+"people_moved": 9,
+"headcount_affected": 20
+},
+{
+"code": "43-4111.00",
+"title": "Interviewers, Except Eligibility and Loan",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 20
+}
+],
+"max_people_moved": 9
+},
+{
+"job_id": "J010",
+"title": "Credit Analyst",
+"chosen_code": "13-2041.00",
+"chosen_title": "Credit Analysts",
+"headcount": 15,
+"alternatives": [
+{
+"code": "13-2071.00",
+"title": "Credit Counselors",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 2,
+"headcount_affected": 15
+},
+{
+"code": "43-4041.00",
+"title": "Credit Authorizers, Checkers, and Clerks",
+"answer": {
+"move": 2,
+"train": 62,
+"hire": 22,
+"shortfall": 34
+},
+"people_moved": 1,
+"headcount_affected": 15
+}
+],
+"max_people_moved": 2
+},
+{
+"job_id": "J011",
+"title": "Credit Counselor",
+"chosen_code": "13-2071.00",
+"chosen_title": "Credit Counselors",
+"headcount": 10,
+"alternatives": [
+{
+"code": "13-2041.00",
+"title": "Credit Analysts",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 10
+},
+{
+"code": "43-4041.00",
+"title": "Credit Authorizers, Checkers, and Clerks",
+"answer": {
+"move": 2,
+"train": 61,
+"hire": 22,
+"shortfall": 35
+},
+"people_moved": 2,
+"headcount_affected": 10
+}
+],
+"max_people_moved": 2
+},
+{
+"job_id": "J013",
+"title": "Associate Financial Advisor",
+"chosen_code": "13-2052.00",
+"chosen_title": "Personal Financial Advisors",
+"headcount": 10,
+"alternatives": [
+{
+"code": "11-3031.00",
+"title": "Financial Managers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 2,
+"headcount_affected": 10
+},
+{
+"code": "13-2051.00",
+"title": "Financial and Investment Analysts",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 4,
+"headcount_affected": 10
+}
+],
+"max_people_moved": 4
+},
+{
+"job_id": "J014",
+"title": "Investment Representative",
+"chosen_code": "41-3031.00",
+"chosen_title": "Securities, Commodities, and Financial Services Sales Agents",
+"headcount": 20,
+"alternatives": [
+{
+"code": "11-3031.03",
+"title": "Investment Fund Managers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 2,
+"headcount_affected": 20
+},
+{
+"code": "13-2051.00",
+"title": "Financial and Investment Analysts",
+"answer": {
+"move": 7,
+"train": 58,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 6,
+"headcount_affected": 20
+},
+{
+"code": "13-2052.00",
+"title": "Personal Financial Advisors",
+"answer": {
+"move": 7,
+"train": 58,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 4,
+"headcount_affected": 20
+}
+],
+"max_people_moved": 6
+},
+{
+"job_id": "J015",
+"title": "Insurance Agent",
+"chosen_code": "41-3021.00",
+"chosen_title": "Insurance Sales Agents",
+"headcount": 12,
+"alternatives": [
+{
+"code": "13-2053.00",
+"title": "Insurance Underwriters",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 12
+},
+{
+"code": "41-3031.00",
+"title": "Securities, Commodities, and Financial Services Sales Agents",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 4,
+"headcount_affected": 12
+}
+],
+"max_people_moved": 4
+},
+{
+"job_id": "J016",
+"title": "Branch Manager",
+"chosen_code": "11-3031.00",
+"chosen_title": "Financial Managers",
+"headcount": 15,
+"alternatives": [
+{
+"code": "11-2022.00",
+"title": "Sales Managers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 15
+},
+{
+"code": "11-1011.00",
+"title": "Chief Executives",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 15
+},
+{
+"code": "11-1021.00",
+"title": "General and Operations Managers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 15
+}
+],
+"max_people_moved": 0
+},
+{
+"job_id": "J017",
+"title": "Financial Analyst",
+"chosen_code": "13-2051.00",
+"chosen_title": "Financial and Investment Analysts",
+"headcount": 10,
+"alternatives": [
+{
+"code": "13-2031.00",
+"title": "Budget Analysts",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 2,
+"headcount_affected": 10
+},
+{
+"code": "11-3031.00",
+"title": "Financial Managers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 2,
+"headcount_affected": 10
+}
+],
+"max_people_moved": 2
+},
+{
+"job_id": "J018",
+"title": "Treasury Analyst",
+"chosen_code": "13-2051.00",
+"chosen_title": "Financial and Investment Analysts",
+"headcount": 5,
+"alternatives": [
+{
+"code": "13-2041.00",
+"title": "Credit Analysts",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 5
+},
+{
+"code": "11-3031.01",
+"title": "Treasurers and Controllers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 5
+}
+],
+"max_people_moved": 0
+},
+{
+"job_id": "J019",
+"title": "Compliance Analyst",
+"chosen_code": "13-1041.00",
+"chosen_title": "Compliance Officers",
+"headcount": 8,
+"alternatives": [
+{
+"code": "13-2061.00",
+"title": "Financial Examiners",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 8
+},
+{
+"code": "11-9199.02",
+"title": "Compliance Managers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 8
+},
+{
+"code": "13-1041.07",
+"title": "Regulatory Affairs Specialists",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 8
+}
+],
+"max_people_moved": 0
+},
+{
+"job_id": "J020",
+"title": "Software Engineer",
+"chosen_code": "15-1252.00",
+"chosen_title": "Software Developers",
+"headcount": 8,
+"alternatives": [
+{
+"code": "15-1251.00",
+"title": "Computer Programmers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 8
+},
+{
+"code": "15-1254.00",
+"title": "Web Developers",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 8
+}
+],
+"max_people_moved": 0
+},
+{
+"job_id": "J021",
+"title": "Financial Manager",
+"chosen_code": "11-3031.00",
+"chosen_title": "Financial Managers",
+"headcount": 3,
+"alternatives": [
+{
+"code": "13-2051.00",
+"title": "Financial and Investment Analysts",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 3
+},
+{
+"code": "13-2031.00",
+"title": "Budget Analysts",
+"answer": {
+"move": 2,
+"train": 63,
+"hire": 22,
+"shortfall": 33
+},
+"people_moved": 0,
+"headcount_affected": 3
+}
+],
+"max_people_moved": 0
+},
+{
+"job_id": "J022",
+"title": "Wealth Client Service Associate",
+"chosen_code": "43-4011.00",
+"chosen_title": "Brokerage Clerks",
+"headcount": 12,
+"alternatives": [
+{
+"code": "13-2052.00",
+"title": "Personal Financial Advisors",
+"answer": {
+"move": 4,
+"train": 64,
+"hire": 22,
+"shortfall": 30
+},
+"people_moved": 5,
+"headcount_affected": 12
+},
+{
+"code": "41-3031.00",
+"title": "Securities, Commodities, and Financial Services Sales Agents",
+"answer": {
+"move": 2,
+"train": 66,
+"hire": 22,
+"shortfall": 30
+},
+"people_moved": 3,
+"headcount_affected": 12
+}
+],
+"max_people_moved": 5
 }
 ],
 "door_check": {
@@ -27656,7 +28444,7 @@
 ],
 "cannot_tell": [
 "It assumes a person did every activity of each job they held and finished every course they were marked as finishing. Real work data (tickets, projects, notes) would replace that assumption; that is what TechWolf's product infers from.",
-"Activities come from a public list tied to standard occupations, not from the bank's own skills. One reviewer's choice for 'Personal Banker' (securities agent, not new-accounts clerk) moves 70 people.",
+"Activities come from a public list tied to standard occupations, not from the bank's own skills. The link-impact table shows what that costs: the reviewer's choice for 'Personal Banker' decides the plan for up to 42 people, while 6 of 21 jobs can take any of their alternative links with no change at all.",
 "Licences on file may have lapsed or not be registered with the bank's broker-dealer; the run flags them, it does not verify them.",
 "The past hiring pace is from 24 months of requisitions; a bigger recruiting budget changes it, and the page lets you type an assumed pace, which every output then labels as assumed.",
 "The training path is the cheapest set of catalogue courses that reaches the ready threshold, by hours. The catalogue has no prerequisites; a real one would, and the path would have to respect them. Nobody is assigned a course beyond the threshold, so the hours are a floor, not a development plan.",

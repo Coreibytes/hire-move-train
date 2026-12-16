@@ -14,10 +14,12 @@ def _read(folder, prefix):
         return os.path.basename(path), list(csv.DictReader(f))
 
 
-def build(folder: str) -> dict:
+def build(folder: str, link_overrides: dict | None = None) -> dict:
     occ = onet.occupations(); related = onet.related(); dwa = onet.dwa_names(); occ_dwas = onet.occupation_dwas(); tasks = onet.tasks()
     settings = json.load(open(os.path.join(folder, "bank_settings.json"), encoding="utf-8"))
     links = link.load_reviewed(os.path.join(folder, "job_links_reviewed.csv"))
+    for jid, code in (link_overrides or {}).items():
+        links[jid] = dict(links[jid], onet_code=code, note="what-if link")
     jobs_file, jobs = _read(folder, "TechWolf_Job_Information_")
     emp_file, employees = _read(folder, "TechWolf_Employee_Information_")
     hist_file, history = _read(folder, "TechWolf_Internal_Work_History_")

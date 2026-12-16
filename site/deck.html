@@ -30,7 +30,7 @@
 </style>
 </head>
 <body>
-<div class="toolbar noprint"><strong>Eight slides, one sentence each.</strong> <span id="note" class="small"></span> <button onclick="window.print()">Print or save as PDF</button> <a href="index.html" class="secondary" style="margin-left:auto">Back to the answer page</a></div>
+<div class="toolbar noprint"><strong>Nine slides, one sentence each.</strong> <span id="note" class="small"></span> <button onclick="window.print()">Print or save as PDF</button> <a href="index.html" class="secondary" style="margin-left:auto">Back to the answer page</a></div>
 <div id="deck"></div>
 <script src="decide.js"></script>
 <script>
@@ -41,7 +41,7 @@
   let r;
   try { r = HMT.decide(data, S); } catch (e) { document.getElementById('note').textContent = 'The settings in the link were out of range (' + e.message + '); showing the bank\'s own figures instead.'; Object.assign(S, data.settings); S.hires_per_month = data.pace.hires_per_month; r = HMT.decide(data, S); }
   const sc = HMT.scenarios(data, S);
-  const N = 8;
+  const N = 9;
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
   const label = 'Unofficial practice model, not affiliated with TechWolf. Sample bank; people as IDs; no ID appears on any slide.';
@@ -82,6 +82,9 @@
     { k: 'Prove it resolves them', h: `Three ways to close every seat; management picks the row.`,
       pic: `<div style="width:100%"><table style="width:100%;font-size:14px"><tr><th>Scenario</th><th class="num">Cap</th><th class="num">Hires/month</th><th class="num">Move</th><th class="num">Train</th><th class="num">Hire</th><th class="num">Empty</th><th class="num">Vacated</th><th class="num">Direct cost</th><th class="num">With backfill</th><th class="num">Longest path</th></tr>${sc.map((x, i) => `<tr${i === 0 ? ' style="background:#f3f6fa"' : ''}><td><strong>${esc(x.name)}</strong></td><td class="num">${x.release_cap_pct}%</td><td class="num">${x.hires_per_month}${x.pace_assumed ? '*' : ''}</td><td class="num">${x.move}</td><td class="num">${x.train}</td><td class="num">${x.hire}</td><td class="num">${x.shortfall}</td><td class="num">${x.vacated}</td><td class="num">${usd(x.cost_total)}</td><td class="num">${usd(x.cost_with_backfill)}</td><td class="num">${x.longest_training_weeks} wk</td></tr>`).join('')}</table><p style="font-size:12px;color:#555">* a hiring pace above the bank's past ${data.pace.hires_per_month} a month, which recruiting would have to deliver. Each row is a full rerun of the same code.</p></div>`,
       src: 'Source: the same run, repeated with the release cap searched from 0% to 100% and the hiring pace raised only where seats would stay empty.' },
+    { k: 'Make it stick', h: r.answer.move + r.answer.train ? `The plan only works if people are brought along: name a change lead, brief ${r.backfill_summary.jobs} managers, then invite ${r.answer.move + r.answer.train} people.` : `Under these settings nobody moves, so there is nothing to roll out.`,
+      pic: `<ol class="ladder"><li><strong>Before anything goes out:</strong> the bank names one change and communications lead.</li><li><strong>Managers first:</strong> ${r.backfill_summary.jobs} jobs lose people; each manager confirms the timing and sees who can refill (${r.backfill_summary.allocated} of ${r.backfill_summary.vacated} seats).</li><li><strong>Then the people:</strong> ${r.answer.move + r.answer.train} are invited and each decides; trainees follow the shortest path, longest ${r.time.longest_training_weeks} weeks.</li><li><strong>Adopted means:</strong> managers confirmed, people accepted, courses finished, licences passed, seats refilled. Targets are set with the bank.</li></ol>`,
+      src: 'Source: the run\'s counts; the plan structure is a proposal from this practice model for the bank change lead to adjust.' },
     { k: 'Prove it resolves them', h: `Three things a person checks, then one button to approve.`,
       pic: `<ul class="checklist">${r.flags.map(f => `<li>${esc(f.text)}</li>`).join('')}<li>Approve the plan: the shortlist goes to HR and the course assignments go to the learning system. Nothing moves before that.</li></ul>`,
       src: 'Source: the run\'s flags. A tool that ranks employees for a move may fall under NYC Local Law 144; a question for the bank\'s lawyers.' },

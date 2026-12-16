@@ -30,7 +30,7 @@ ATS (requisitions) ──────────┘        (fails stop here; a 
 | Entities | 12,000 active employees as IDs, ~400 jobs, ~1,200 courses, licences, open requisitions | Contractors, terminated employees, customer data |
 | Sources | Oracle HCM export, learning platform export, licensing export, ATS export | Core banking, CRM, call recordings (phase 2 work data) |
 | Integration | File route to S3, door check, nightly refresh, staging then production | Real-time API integration; a custom Oracle connector |
-| Deliverables | Door-check report per drop; link review table signed by the HR lead; answer page; eight-slide deck; shortlist and course-assignment files on approval | Changes to Oracle, the learning platform or the ATS |
+| Deliverables | Door-check report per drop; link review table signed by the HR lead; answer page; nine-slide deck; shortlist and course-assignment files on approval | Changes to Oracle, the learning platform or the ATS |
 | People | Bank: HR lead (decisions), HR technology (exports), Compliance (licence file), Legal (automated-decision review). Vendor: solutions consultant to signed scope, then professional services | – |
 | Timeline | Week 1 systems map and sample export; week 2 door check passes on staging; week 3 link review signed; week 4 first run and deck; week 5 approval and files back | – |
 | Acceptance | Door check passes on a full export; every number on the page opens to its rows; the sample question returns the same numbers on rerun; the HR lead signs the link table and the plan | – |

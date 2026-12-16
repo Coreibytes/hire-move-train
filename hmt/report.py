@@ -2,7 +2,7 @@
 browser when a setting changes. Also writes the default run for the parity test and the README numbers."""
 from __future__ import annotations
 import json, os, sys
-from . import context, decision, door_check, onet
+from . import context, decision, door_check, onet, link_impact
 
 HERE = os.path.dirname(os.path.dirname(__file__))
 
@@ -14,6 +14,10 @@ def build_data(folder: str) -> dict:
     run = decision.run(ctx)
     sens = decision.sensitivity(ctx)
     scen = decision.scenarios(ctx)
+    sugg0 = json.load(open(os.path.join(folder, "job_link_suggestions.json"), encoding="utf-8"))["suggestions"]
+    impact = link_impact.compute(folder, sugg0)
+    top = max(impact, key=lambda r: r["max_people_moved"])
+    zero = sum(1 for r in impact if r["max_people_moved"] == 0)
     good = door_check.check_delivery(folder)
     bad = door_check.check_delivery(os.path.join(HERE, "data", "sample_bank_broken"))
     sugg = json.load(open(os.path.join(folder, "job_link_suggestions.json"), encoding="utf-8"))["suggestions"]
@@ -35,11 +39,11 @@ def build_data(folder: str) -> dict:
         "target": ctx["target"], "jobs": ctx["jobs"], "courses": ctx["courses"], "people": people,
         "related_index": {c: {k: v for k, v in ctx["related_index"].get(c, {}).items() if k in job_codes} for c in job_codes},
         "python_run": {"answer": run["answer"], "sentence": run["sentence"], "do_nothing": run["do_nothing"], "groups": run["groups"], "cost": run["cost"], "time": run["time"], "backfill_summary": run["backfill_summary"], "narrative": run["narrative"]},
-        "sensitivity": sens, "scenarios": scen, "door_check": {"good": good, "broken": {"passed": bad["passed"], "findings": bad["findings"]}},
+        "sensitivity": sens, "scenarios": scen, "link_impact": impact, "door_check": {"good": good, "broken": {"passed": bad["passed"], "findings": bad["findings"]}},
         "link_suggestions": sugg, "score_test": score, "evidence": evidence,
         "cannot_tell": [
             "It assumes a person did every activity of each job they held and finished every course they were marked as finishing. Real work data (tickets, projects, notes) would replace that assumption; that is what TechWolf's product infers from.",
-            "Activities come from a public list tied to standard occupations, not from the bank's own skills. One reviewer's choice for 'Personal Banker' (securities agent, not new-accounts clerk) moves 70 people.",
+            f"Activities come from a public list tied to standard occupations, not from the bank's own skills. The link-impact table shows what that costs: the reviewer's choice for '{top['title']}' decides the plan for up to {top['max_people_moved']} people, while {zero} of {len(impact)} jobs can take any of their alternative links with no change at all.",
             "Licences on file may have lapsed or not be registered with the bank's broker-dealer; the run flags them, it does not verify them.",
             "The past hiring pace is from 24 months of requisitions; a bigger recruiting budget changes it, and the page lets you type an assumed pace, which every output then labels as assumed.",
             "The training path is the cheapest set of catalogue courses that reaches the ready threshold, by hours. The catalogue has no prerequisites; a real one would, and the path would have to respect them. Nobody is assigned a course beyond the threshold, so the hours are a floor, not a development plan.",

@@ -1,7 +1,7 @@
 job_id,job_title,onet_code,onet_title,decided_by,note
 J001,Teller,43-3071.00,Tellers,reviewer (sample),Reported title and model agree.
 J002,Senior Teller,43-3071.00,Tellers,reviewer (sample),Model's first pick; no reported title. Lead role but the same occupation.
-J003,Personal Banker,41-3031.00,"Securities, Commodities, and Financial Services Sales Agents",reviewer (sample),O*NET files Personal Banker under both 41-3031.00 and 43-4141.00 (New Accounts Clerks); model's first pick was Tellers. Chose 41-3031.00 because the bank's description includes recommending investment products. This choice moves every banker in the answer; the alternative is shown on the page.
+J003,Personal Banker,41-3031.00,"Securities, Commodities, and Financial Services Sales Agents",reviewer (sample),O*NET files Personal Banker under both 41-3031.00 and 43-4141.00 (New Accounts Clerks); model's first pick was Tellers. Chose 41-3031.00 because the bank's description includes recommending investment products. The link-impact table on the page shows how many people each alternative would move.
 J004,Relationship Banker,41-3031.00,"Securities, Commodities, and Financial Services Sales Agents",reviewer (sample),Reported under New Accounts Clerks; model split between Tellers, Loan Officers and Advisors. Chose 41-3031.00: affluent portfolio, licensing preferred.
 J005,New Accounts Representative,43-4141.00,New Accounts Clerks,reviewer (sample),Reported title and model agree.
 J006,Customer Service Representative,43-4051.00,Customer Service Representatives,reviewer (sample),Model's first pick (0.80).
