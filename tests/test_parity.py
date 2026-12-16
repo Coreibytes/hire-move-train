@@ -14,7 +14,7 @@ def test_js_matches_python():
     rel = onet.related(); ctx["related_index"] = {c: {x["code"]: x["index"] for x in v} for c, v in rel.items()}
     script = f"""const H=require({json.dumps(os.path.join(HERE,'site','decide.js'))});const d=JSON.parse(require('fs').readFileSync({json.dumps(os.path.join(HERE,'site','data.json'))},'utf8'));
 const out=JSON.parse(process.argv[1]).map(s=>{{const r=H.decide(d,s);return {{answer:r.answer,do_nothing:r.do_nothing,groups:r.groups,cost:r.cost,time:r.time,narrative:r.narrative,flags:r.flags,backfill_summary:r.backfill_summary,
-plan:[r.plan.move.map(x=>x.employee_id),r.plan.train.map(x=>[x.employee_id,x.courses,x.hours])],backfill:r.backfill.map(b=>[b.job_id,b.seats_left,b.candidates,b.available,b.allocated,b.from]),
+plan:[r.plan.move.map(x=>x.employee_id),r.plan.train.map(x=>[x.employee_id,x.courses,x.hours])],backfill:r.backfill.map(b=>[b.job_id,b.seats_left,b.candidates,b.available,b.allocated,b.from,b.ids]),
 sensitivity:H.sensitivity(d,s),scenarios:H.scenarios(d,s)}}}});console.log(JSON.stringify(out));"""
     js = json.loads(subprocess.check_output(["node", "-e", script, json.dumps(SETTINGS)], text=True))
     for s, j in zip(SETTINGS, js):
@@ -27,7 +27,7 @@ sensitivity:H.sensitivity(d,s),scenarios:H.scenarios(d,s)}}}});console.log(JSON.
         assert j["flags"] == r["flags"], s
         assert j["backfill_summary"] == r["backfill_summary"], s
         assert j["plan"] == [[x["employee_id"] for x in r["plan"]["move"]], [[x["employee_id"], x["courses"], x["hours"]] for x in r["plan"]["train"]]], s
-        assert j["backfill"] == [[b["job_id"], b["seats_left"], b["candidates"], b["available"], b["allocated"], b["from"]] for b in r["backfill"]], s
+        assert j["backfill"] == [[b["job_id"], b["seats_left"], b["candidates"], b["available"], b["allocated"], b["from"], b["ids"]] for b in r["backfill"]], s
         assert abs(j["time"]["longest_training_weeks"] - r["time"]["longest_training_weeks"]) < 0.11, s
         assert j["sensitivity"] == decision.sensitivity(ctx, s), s
         assert j["scenarios"] == decision.scenarios(ctx, s), s
@@ -39,3 +39,22 @@ def test_js_refuses_the_same_bad_inputs():
 const bads=[{{hires_per_month:-1}},{{seats:0}},{{release_cap_pct:101}},{{ready_min:16}},{{seats:12.5}},{{seats:NaN}}];console.log(JSON.stringify(bads.map(b=>{{try{{H.decide(d,b);return 'ok'}}catch(e){{return 'refused'}}}})));"""
     out = json.loads(subprocess.check_output(["node", "-e", script], text=True))
     assert out == ["refused"] * 6
+
+
+LINKS = [{"J003": "43-3071.00"}, {"J003": "13-2052.00"}, {"J009": "13-2072.00", "J014": "13-2051.00"}, {"J001": "43-4141.00", "J022": "41-3031.00"}]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_js_what_if_links_match_python():
+    """The job-title experiment in the browser must equal a full Python rebuild with the same link changed."""
+    rel = onet.related(); related_index = {c: {x["code"]: x["index"] for x in v} for c, v in rel.items()}
+    script = f"""const H=require({json.dumps(os.path.join(HERE,'site','decide.js'))});const d=JSON.parse(require('fs').readFileSync({json.dumps(os.path.join(HERE,'site','data.json'))},'utf8'));
+const out=JSON.parse(process.argv[1]).map(l=>{{const r=H.decide(d,{{}},l);return {{answer:r.answer,ids:r.plan.move.concat(r.plan.train).map(x=>x.employee_id).sort(),bf:r.backfill_summary,cost:r.cost}}}});console.log(JSON.stringify(out));"""
+    js = json.loads(subprocess.check_output(["node", "-e", script, json.dumps(LINKS)], text=True))
+    for l, j in zip(LINKS, js):
+        ctx = context.build(os.path.join(HERE, "data", "sample_bank"), l); ctx["related_index"] = related_index
+        r = decision.run(ctx)
+        assert j["answer"] == r["answer"], l
+        assert j["ids"] == sorted(x["employee_id"] for x in r["plan"]["move"] + r["plan"]["train"]), l
+        assert j["bf"] == r["backfill_summary"], l
+        assert j["cost"] == r["cost"], l

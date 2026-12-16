@@ -107,38 +107,47 @@ def test_extreme_but_valid_inputs_stay_consistent():
     assert decision.run(CTX, {"hires_per_month": 1000})["answer"]["shortfall"] == 0
 
 
-# P1: backfill allocates each person once
-def test_backfill_has_no_double_counting():
-    r = decision.run(CTX, {"release_cap_pct": 60})
-    assert r["backfill_summary"]["vacated"] == sum(b["seats_left"] for b in r["backfill"])
-    assert all(b["allocated"] <= b["seats_left"] and b["allocated"] <= b["available"] <= b["candidates"] for b in r["backfill"])
-    # the allocated people, re-derived, are distinct: allocated total never exceeds the distinct candidate pool
-    assert r["backfill_summary"]["allocated"] <= len(CTX["people"])
-    moved = {x["employee_id"] for x in r["plan"]["move"] + r["plan"]["train"]}
-    assert all(b["job_id"] in {CTX["jobs"][j]["job_id"] for j in CTX["jobs"]} for b in r["backfill"])
-    # the sum of allocations from each source job cannot exceed that job's unmoved headcount
-    src = collections.Counter()
-    for b in r["backfill"]:
-        for f in b["from"]:
-            src[f["job_id"]] += f["people"]
-    for jid, n in src.items():
-        assert n <= CTX["jobs"][jid]["headcount"] - sum(1 for e in moved if next(p for p in CTX["people"] if p["employee_id"] == e)["job_id"] == jid)
+# P1: backfill allocates each person once, and the release cap limits every source job in total
+def test_backfill_respects_the_release_cap_for_every_source_job():
+    for cap_pct in (10, 25, 60):
+        r = decision.run(CTX, {"release_cap_pct": cap_pct})
+        by_id = {p["employee_id"]: p["job_id"] for p in CTX["people"]}
+        released = collections.Counter(x["job_id"] for x in r["plan"]["move"] + r["plan"]["train"])
+        ids = [i for b in r["backfill"] for i in b["ids"]]
+        assert len(ids) == len(set(ids)), "someone refills two seats"
+        moved = {x["employee_id"] for x in r["plan"]["move"] + r["plan"]["train"]}
+        assert not (set(ids) & moved), "a mover also refills a seat"
+        for i in ids:
+            released[by_id[i]] += 1
+        for jid, n in released.items():
+            assert n <= int(CTX["jobs"][jid]["headcount"] * cap_pct / 100), (cap_pct, jid, n)
+        sm = r["backfill_summary"]
+        assert sm["allocated"] == len(ids) and sm["allocated"] + sm["unfilled"] == sm["vacated"]
+        assert all(b["allocated"] <= b["seats_left"] and b["allocated"] <= b["available"] <= b["candidates"] for b in r["backfill"])
+
+
+def test_default_backfill_is_39_of_65_with_wealth_associates_capped_at_three():
+    r = decision.run(CTX)
+    assert (r["backfill_summary"]["vacated"], r["backfill_summary"]["allocated"], r["backfill_summary"]["unfilled"]) == (65, 39, 26)
+    wcsa = sum(f["people"] for b in r["backfill"] for f in b["from"] if f["job_id"] == "J022")
+    assert wcsa == 3 == int(CTX["jobs"]["J022"]["headcount"] * 0.25)
 
 
 # P1: costs compare like with like
 def test_cost_compares_equal_outcomes():
     r = decision.run(CTX)
-    c = r["cost"]
+    c = r["cost"]; sm = r["backfill_summary"]
     assert c["filled_seats"] == 87 and c["same_outcome_all_hire"] == 87 * 45000
     assert c["per_filled_seat"] == round(c["total"] / 87)
-    assert c["backfill_optional"] == r["backfill_summary"]["vacated"] * 2500
+    assert c["backfill_internal"] == sm["allocated"] * 2500 and c["backfill_outside"] == sm["unfilled"] * 45000
+    assert c["backfill_optional"] == c["backfill_internal"] + c["backfill_outside"]
     assert c["total_with_backfill"] == c["total"] + c["backfill_optional"]
 
 
 # P1: scenarios
 def test_scenarios_all_fill_the_seats_and_keep_the_current_row():
     sc = decision.scenarios(CTX)
-    assert [s["name"] for s in sc] == ["Current settings", "Balanced", "Lowest direct cost", "Lowest disruption"]
+    assert [s["name"] for s in sc] == ["Current settings", "Balanced", "Lowest total cost", "Lowest disruption"]
     assert sc[0]["shortfall"] == 33
     for s in sc[1:]:
         assert s["shortfall"] == 0 and s["move"] + s["train"] + s["hire"] == 120

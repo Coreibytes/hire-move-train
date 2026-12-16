@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hire, Move or Train: report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+ body { background:#fff; } .rpt { max-width: 8.6in; margin: 0 auto; zoom: .82; }
+ .rpt h1 { font-size: 26px; color: var(--navy); margin: 14px 0 2px; }
+ .rpt .stamp { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+ .rpt section { margin: 16px 0; } .rpt table { font-size: 11.5px; } .rpt .page { break-after: page; }
+ .rpt .hero h2.answer { font-size: 24px; }
+ .rpt h2, .rpt h3 { break-after: avoid; } .rpt tr, .rpt .kpi, .rpt .scard, .rpt .hbar { break-inside: avoid; }
+ .rpt .scn { grid-template-columns: repeat(2, 1fr); } .rpt .kpis { grid-template-columns: repeat(4, 1fr); }
+ .rpt .scard .facts { grid-template-columns: 1fr 1fr; font-size: 11px; } .rpt table { table-layout: auto; width: 100%; } .rpt .page { padding-bottom: 0; }
+ .rpt .foot { font-size: 10.5px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 14px; padding-top: 6px; }
+ .rpt ul.plain { margin: 4px 0; padding-left: 18px; }
+ @page { size: Letter; margin: .55in .5in; }
+ @media print { * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .banner { display:none; } }
+</style></head>
+<body><div class="rpt" id="rpt"><p>Loading…</p></div>
+<script src="decide.js"></script><script src="charts.js"></script>
+<script>
+(async function () {
+  const data = await (await fetch('data.json')).json();
+  const { esc, fmt, usd, usdc, seatBar } = HMTC;
+  const S = Object.assign({}, data.settings); S.hires_per_month = data.pace.hires_per_month;
+  const r = HMT.decide(data, S), a = r.answer, c = r.cost, bs = r.backfill_summary, dn = r.do_nothing, seats = S.seats;
+  const ids = (x) => new Set(x.plan.move.concat(x.plan.train).map(p => p.employee_id));
+  const baseIds = ids(r);
+  const rows = data.link_impact.map(li => {
+    const alts = li.alternatives.map(al => { const q = HMT.decide(data, S, { [li.job_id]: al.code }); const s = ids(q); let e = 0, l = 0; s.forEach(i => { if (!baseIds.has(i)) e++; }); baseIds.forEach(i => { if (!s.has(i)) l++; }); return { title: al.title, code: al.code, e, l, moved: e + l, sentence: q.sentence }; });
+    return { li, alts, max: alts.reduce((m, x) => Math.max(m, x.moved), 0) };
+  }).sort((x, y) => y.max - x.max);
+  const top = rows[0], topAlt = top.alts.slice().sort((x, y) => y.moved - x.moved)[0];
+  const maxv = Math.max(1, top.max), shown = rows.filter(x => x.max > 0).slice(0, 8);
+  const stay = baseIds.size - topAlt.l, total = stay + topAlt.l + topAlt.e;
+  const seg = (cls, n, w) => n ? `<div class="${cls}" style="flex:${n} 1 0">${n / total >= .08 ? n + ' ' + w : ''}</div>` : '';
+  const sc = HMT.scenarios(data, S);
+  const dc = data.door_check, files = Object.values(dc.good.files), nrows = files.reduce((s, f) => s + f.rows, 0);
+  const people = a.move + a.train, nd = data.target.dwas.length;
+  document.getElementById('rpt').innerHTML = `
+  <div class="page">
+    <h1>Hire, Move or Train</h1>
+    <div class="stamp">${esc(data.label)} Built ${esc(data.built.slice(0, 10))}. ${esc(data.bank)}.</div>
+    <section class="hero">
+      <div class="need">${esc(data.bank.replace(' (invented)', ''))} needs <b>${seats}</b> more ${esc(data.target.title)}s in <b>${S.months}</b> months.</div>
+      <h2 class="answer">${esc(r.sentence)}.</h2>
+      <div class="rowlabel">The plan</div>${seatBar({ move: a.move, train: a.train, hire: a.hire, empty: a.shortfall }, seats)}
+      <div class="rowlabel">If nothing changes (past hiring pace ${dn.pace_history} a month)</div>${seatBar({ hire: Math.min(seats, dn.hires_at_past_pace), empty: dn.gap }, seats, { small: true, legend: false })}
+      <div class="kpis">
+        <div class="kpi"><div class="label">Cost</div><div class="big">${usdc(c.total)}</div><div class="sub">${c.filled_seats} filled seats, ${usd(c.per_filled_seat)} each</div></div>
+        <div class="kpi"><div class="label">Time</div><div class="big">${r.time.longest_training_weeks} wk</div><div class="sub">longest training path</div></div>
+        <div class="kpi"><div class="label">Left behind</div><div class="big">${bs.vacated} seats</div><div class="sub">${bs.allocated} refilled, ${bs.unfilled} stay empty</div></div>
+        <div class="kpi"><div class="label">People decide</div><div class="big">${people}</div><div class="sub">each must want the move</div></div>
+      </div>
+    </section>
+    <section><h2>Three ways to close every seat</h2>
+      <div class="scn">${sc.map((x, i) => `<div class="scard${i === 0 ? ' current' : ''}"><h3>${esc(x.name)}</h3><div class="why">${esc(x.why)}</div>${seatBar({ move: x.move, train: x.train, hire: x.hire, empty: x.shortfall }, seats, { small: true, legend: false, words: false })}<div class="facts"><div>Direct cost <b>${usdc(x.cost_total)}</b></div><div>With every vacated seat restored <b>${usdc(x.cost_with_backfill)}</b></div><div>Seats left empty elsewhere <b>${x.backfill_unfilled}</b></div><div>Release cap <b>${x.release_cap_pct}%</b></div><div>Hires a month <b>${x.hires_per_month}</b>${x.pace_assumed ? ' (assumed)' : ''}</div></div></div>`).join('')}</div>
+      <p class="small">${esc(r.narrative.refill)}</p>
+    </section>
+  </div>
+  <div class="page">
+    <section><h2>One job title can change who is on the list</h2>
+      <p class="shiftcap">Same bank. Same ${data.counts && data.counts.people || data.people.length} employees. Read “${esc(top.li.title)}” as ${esc(topAlt.title)} instead of ${esc(top.li.chosen_title)}: ${topAlt.e} people join the shortlist and ${topAlt.l} drop off.</p>
+      <div class="shift">${seg('stay', stay, 'stay')}${seg('leave', topAlt.l, 'leave')}${seg('join', topAlt.e, 'join')}</div>
+      <div class="legend"><span><i class="sw hire"></i>Stay on the list <b>${stay}</b></span><span><i class="sw empty"></i>Drop off <b>${topAlt.l}</b></span><span><i class="sw out"></i>Join <b>${topAlt.e}</b></span></div>
+      <div class="vs"><div><div class="h">Reviewer's link: ${esc(top.li.chosen_title)}</div><b>${esc(r.sentence)}.</b></div><div><div class="h">What if: ${esc(topAlt.title)}</div><b>${esc(topAlt.sentence)}.</b></div></div>
+      <h3>Which titles matter most (people whose plan changes under the worst alternative)</h3>
+      ${shown.map(x => `<div class="hbar"><div>${esc(x.li.title)}</div><div class="track"><div class="fill" style="width:${x.max / maxv * 100}%"></div></div><div class="num">${x.max}</div></div>`).join('')}
+      <p class="small">${rows.filter(x => x.max === 0).length} of ${rows.length} jobs change nothing under any alternative link, so a reviewer's time goes to the top rows.</p>
+    </section>
+    <section><h2>Data check: bad data stops the run</h2>
+      <div class="pass"><b>Clean delivery passed.</b> ${files.length} files, ${fmt(nrows)} rows, 0 findings.</div>
+      <p>A second delivery with ${dc.broken.findings.length} planted mistakes is rejected before anything is calculated: no shortlist, no cost, no scenarios.</p>
+      <table><tr><th>File</th><th class="num">Row</th><th>What is wrong</th><th>Corrective action</th></tr>${dc.broken.findings.map(f => `<tr><td class="mono">${esc(f.file)}</td><td class="num">${f.row === null ? '–' : f.row}</td><td>${esc(f.message)}</td><td>${esc(f.action)}</td></tr>`).join('')}</table>
+    </section>
+  </div>
+  <div>
+    <section><h2>How the answer is built</h2>
+      <ol class="plain">${data.evidence.map(e => `<li><strong>${esc(e.step)}.</strong> <span class="small">${esc(e.source)}</span></li>`).join('')}</ol>
+      <p class="small">Near means O*NET's related list for a person's job names the advisor job within the closest ${S.near_depth}; ready means at least ${S.ready_min} of ${nd} advisor work activities already shown; no job gives up more than ${S.release_cap_pct}% of its people, counting those pulled in to refill vacated seats.</p>
+    </section>
+    <section><h2>What this cannot tell you</h2><ul class="plain">${data.cannot_tell.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
+    <div class="foot">${esc(data.label)} O*NET data: ${esc(data.sources.onet)}, used under CC BY 4.0; O*NET® is a trademark of the U.S. Department of Labor, Employment and Training Administration. JobBERT-v2 is TechWolf's open model (MIT). BLS figures: Occupational Outlook Handbook. Code, tests and data: github.com/Coreibytes/hire-move-train. Live model: coreibytes.github.io/hire-move-train.</div>
+  </div>`;
+  document.body.dataset.ready = '1';
+})();
+</script></body></html>

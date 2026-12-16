@@ -82,6 +82,7 @@ def build(folder: str, link_overrides: dict | None = None) -> dict:
         jobs_held = sorted({h["job_id"] for h in held[eid]} | {cur})
         codes_held = {job_rows[j]["onet_code"] for j in jobs_held}
         shown = set()
+        course_shown = set()
         shown_from = {}
         for j in jobs_held:
             for d in job_rows[j]["dwas"]:
@@ -90,7 +91,7 @@ def build(folder: str, link_overrides: dict | None = None) -> dict:
         for l in done[eid]:
             for d in course_dwas.get(l["course_id"], []):
                 if d in target_iwas:
-                    shown.add(d); shown_from.setdefault(d, f"course {l['course_id']}")
+                    shown.add(d); course_shown.add(d); shown_from.setdefault(d, f"course {l['course_id']}")
         shown_iwas = set()
         for j in jobs_held:
             shown_iwas |= {dwa[d]["iwa"] for d in job_rows[j]["dwas"]}
@@ -105,7 +106,7 @@ def build(folder: str, link_overrides: dict | None = None) -> dict:
         people.append({
             "employee_id": eid, "job_id": cur, "jobs_held": jobs_held, "in_seat": job_rows[cur]["onet_code"] == T and cur == target_job,
             "near_index": near_index, "ready_exact": len(shown), "ready_group": len({target_iwas[d] for d in target_dwas if target_iwas[d] in shown_iwas}),
-            "shown": sorted(shown), "shown_from": shown_from, "missing": missing,
+            "shown": sorted(shown), "course_shown": sorted(course_shown), "shown_from": shown_from, "missing": missing,
             "ready_after_courses": len(shown) + len(trainable), "courses_needed": courses_needed,
             "course_hours_needed": round(sum(course_hours[c] for c in courses_needed), 1),
             "licence": licence, "licence_ok": all(licence.values()),

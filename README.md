@@ -2,7 +2,7 @@
 
 **Unofficial practice model. Not affiliated with TechWolf.** Built by Habib Ferdous in December 2026 as a practice client engagement for a solutions consultant role: an invented US bank asks *"We need 120 more financial advisors in 18 months. Do we hire them, move people we already have, or train people?"* The system answers with a number for each option and shows the rows behind every number.
 
-**Live page:** https://coreibytes.github.io/hire-move-train/ (answer page with settings, evidence and a printable nine-slide deck).
+**Live page:** https://coreibytes.github.io/hire-move-train/ (answer page with settings, evidence and a downloadable PDF report).
 
 ## What is real and what stands in
 
@@ -18,7 +18,7 @@
 1. **Map the architecture:** `docs/system_map.md`
 2. **Design the integration:** `docs/integration_design_and_scope.md` (file route for a bank on Oracle, door check, refresh, open questions)
 3. **Define the scope:** the scope table in the same document
-4. **Explain it to a CHRO:** `site/deck.html`, nine slides at one sentence each, generated from the run
+4. **Explain it to a CHRO:** `site/Hire_Move_Train_Report.pdf`, a three-page report (answer, job-title experiment, data check, method and limits) built from the same run by `node tools/make_pdf.js`
 
 Plus `docs/security_questions.md` (a bank security lead's questions answered from TechWolf's public docs) and `docs/score_test.md` (why the run does not use a home-made closeness score).
 
@@ -40,7 +40,7 @@ The decision run (`hmt/decision.py`) is plain code; `site/decide.js` is the same
 What the run does, in order:
 
 - **Validates the settings.** Every input has a range (`BOUNDS`); out-of-range or non-numeric values are refused, in Python and in the browser, and the page keeps the last valid answer.
-- **One active scenario.** The answer, the evidence, the sensitivity table and the deck all derive from the same settings. The bank's past hiring pace is kept separately and any typed pace is labelled *assumed* everywhere it appears.
+- **One active scenario.** The answer, the evidence, the sensitivity table and the PDF report all derive from the same settings. The bank's past hiring pace is kept separately and any typed pace is labelled *assumed* everywhere it appears.
 - **Shortest qualifying path.** A person below the ready threshold gets the cheapest set of catalogue courses, by hours, that lifts them to it; someone already at the threshold gets no course, only the missing licence. (The earlier rule assigned a course for every missing activity and overstated training by about seven times.)
 - **Backfill allocation.** For each vacated seat, candidates are people whose job's occupation lists the vacated occupation nearby; each person is allocated to at most one seat, biggest hole first. The page shows candidates, allocated and unrefilled.
 - **Costs that compare like with like.** Direct cost per filled seat, the cost of hiring the same number of seats outside, and an optional per-seat backfill allowance typed by the HR lead.

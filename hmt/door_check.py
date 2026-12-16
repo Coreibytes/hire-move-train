@@ -35,6 +35,21 @@ SPECS = {
                                "fk": {"employee_id": ("TechWolf_Employee_Information", "employee_id")},
                                "columns": ["external_id", "employee_id", "certification_name", "certificate_description", "timestamp"]},
 }
+ACTIONS = {
+    "name": "Rename the file to TechWolf_<Kind>_yyyyMMdd_HHmmss.csv or remove it from the drop.",
+    "required-file": "Add the missing file to the drop; the run cannot start without it.",
+    "checklist-3": "Fix the header row so every column appears once and matches the specification.",
+    "checklist-4": "Keep one internal work history record per employee and job; merge or remove the extra row.",
+    "checklist-5": "Replace the placeholder with a blank value and resend.",
+    "checklist-6": "Correct the dates so end_date is on or after start_date.",
+    "checklist-7": "Shorten the value to the maximum length in the specification.",
+    "checklist-9": "Make the identifier unique; remove the duplicate row or give it its own id.",
+    "spec-required-column": "Add the required column to the file.",
+    "spec-required-value": "Fill the required value for this row.",
+    "spec-either": "Provide one of the two fields for this row.",
+    "spec-foreign-key": "Add the referenced record to its file, or correct the id so it points to an existing one.",
+    "assumption-date": "Resend the date as YYYY-MM-DD.",
+}
 NAME_RE = re.compile(r"^(TechWolf_[A-Za-z_]+?)_(\d{8}_\d{6})\.csv$")
 
 
@@ -118,6 +133,8 @@ def check_delivery(folder: str) -> dict:
                 if k in pairs:
                     findings.append({"file": name, "row": i, "rule": "checklist-4", "message": f"second record for employee {k[0]} and job {k[1]} (first at row {pairs[k]})"})
                 pairs.setdefault(k, i)
+    for f in findings:
+        f["action"] = ACTIONS.get(f["rule"], "Correct the value and resend the file.")
     return {"passed": not findings, "findings": findings, "files": files, "assumptions": ASSUMPTIONS}
 
 

@@ -23,7 +23,16 @@ def build_data(folder: str) -> dict:
     sugg = json.load(open(os.path.join(folder, "job_link_suggestions.json"), encoding="utf-8"))["suggestions"]
     score = json.load(open(os.path.join(HERE, "site", "score_test.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "site", "score_test.json")) else None
     job_codes = {j["onet_code"] for j in ctx["jobs"].values()}
-    people = [{k: p[k] for k in ("employee_id", "job_id", "jobs_held", "in_seat", "near_index", "ready_exact", "ready_group", "ready_after_courses", "courses_needed", "course_hours_needed", "licence_ok", "licence_dates", "missing", "shown_from")} for p in ctx["people"]]
+    alt_codes = {c for sg in sugg0 for c in list(sg["reported_title_codes"]) + [t["code"] for t in sg["jobbert_top"]]}
+    occ_all = onet.occupations(); occ_dwas_all = onet.occupation_dwas()
+    universe = {c for c in (job_codes | alt_codes) if c in occ_all and c in occ_dwas_all}
+    tset = {d["id"] for d in ctx["target"]["dwas"]}
+    T = ctx["target"]["onet_code"]
+    occ_table = {}
+    for c in sorted(universe):
+        near = 0 if c == T else next((x["index"] for x in rel.get(c, []) if x["code"] == T), None)
+        occ_table[c] = {"title": occ_all[c]["title"], "dwas_t": sorted(set(occ_dwas_all[c]) & tset), "near_index": near}
+    people = [{k: p[k] for k in ("employee_id", "job_id", "jobs_held", "course_shown", "licence_ok", "licence_dates")} for p in ctx["people"]]
     evidence = [
         {"step": "1. Door check", "detail": f"{len(good['files'])} TechWolf-format files, {sum(f['rows'] for f in good['files'].values())} rows, 0 findings. The broken copy of the same delivery stops with {len(bad['findings'])} findings.", "source": "developers.techwolf.ai data checklist and file specifications; hmt/door_check.py"},
         {"step": "2. Link jobs to occupations", "detail": f"{ctx['counts']['jobs']} bank jobs. Exact O*NET titles: 0. Reported-title matches: {sum(1 for s in sugg if s['reported_title_codes'])}. JobBERT-v2 first pick confirmed by the reviewer: {sum(1 for s in sugg if ctx['jobs'][s['job_id']]['onet_code'] == s['jobbert_top'][0]['code'])}. Every link was confirmed by a person.", "source": "O*NET 31.0 Occupation Data and Sample of Reported Titles; TechWolf/JobBERT-v2; data/sample_bank/job_links_reviewed.csv"},
@@ -37,7 +46,8 @@ def build_data(folder: str) -> dict:
         "label": "Unofficial practice model. Not affiliated with TechWolf. Sample bank, invented people as IDs, public data.",
         "bank": ctx["bank"], "built": ctx["built"], "settings": ctx["settings"], "sources": ctx["sources"], "counts": ctx["counts"], "pace": ctx["pace"],
         "target": ctx["target"], "jobs": ctx["jobs"], "courses": ctx["courses"], "people": people,
-        "related_index": {c: {k: v for k, v in ctx["related_index"].get(c, {}).items() if k in job_codes} for c in job_codes},
+        "related_index": {c: {k: v for k, v in ctx["related_index"].get(c, {}).items() if k in universe} for c in universe},
+        "occ_table": occ_table,
         "python_run": {"answer": run["answer"], "sentence": run["sentence"], "do_nothing": run["do_nothing"], "groups": run["groups"], "cost": run["cost"], "time": run["time"], "backfill_summary": run["backfill_summary"], "narrative": run["narrative"]},
         "sensitivity": sens, "scenarios": scen, "link_impact": impact, "door_check": {"good": good, "broken": {"passed": bad["passed"], "findings": bad["findings"]}},
         "link_suggestions": sugg, "score_test": score, "evidence": evidence,

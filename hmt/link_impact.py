@@ -30,8 +30,10 @@ def compute(folder: str, suggestions: list[dict]) -> list[dict]:
         for c in alts:
             ctx = context.build(folder, {jid: c}); ctx["related_index"] = related_index
             r = decision.run(ctx)
-            moved = len(base_ids ^ _plan_ids(r))
+            new_ids = _plan_ids(r)
+            moved = len(base_ids ^ new_ids)
             out.append({"code": c, "title": occ[c]["title"], "answer": r["answer"], "people_moved": moved,
+                        "entering": len(new_ids - base_ids), "leaving": len(base_ids - new_ids),
                         "headcount_affected": base_ctx["jobs"][jid]["headcount"]})
         worst = max(out, key=lambda x: x["people_moved"], default=None)
         rows.append({"job_id": jid, "title": sg["job_title"], "chosen_code": chosen, "chosen_title": occ[chosen]["title"],

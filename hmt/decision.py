@@ -13,7 +13,9 @@ Rules (what the HR lead sets is in settings):
   plan      fill the seats in order: move now, then train (shortest time to ready first), then hire the rest at
             the hiring pace; what the pace cannot cover by the deadline is the shortfall.
   backfill  the seats movers and trainees leave, by job, and who nearby is allocated to refill each; a person
-            refills at most one seat.
+            refills at most one seat, and the release cap limits each source job in total (people it gives to the
+            advisor plan count against it). Seats that cannot be refilled stay empty; they are separate from the
+            advisor shortfall and are priced as outside hires in the optional total.
   scenarios three ways to close the gap, each a full rerun with different settings; management picks.
 One active scenario feeds every output. The bank's historical pace is kept in pace_history and reported next
 to any assumed pace.
@@ -141,7 +143,9 @@ def run(ctx: dict, overrides: dict | None = None) -> dict:
     shortfall = hire_needed - hire_feasible
     filled = seats - shortfall
 
-    # backfill: allocate each nearby person to at most one vacated seat, biggest hole first, nearest people first
+    # backfill: each vacated seat is refilled from nearby jobs, but the release cap applies to those jobs too, so
+    # a job that already gives people to the advisor plan cannot give more than its cap in total. Each person is
+    # allocated to at most one seat; biggest hole first, nearest people first.
     vacated = {}
     for x in move + train:
         vacated[x["job_id"]] = vacated.get(x["job_id"], 0) + 1
@@ -159,14 +163,18 @@ def run(ctx: dict, overrides: dict | None = None) -> dict:
                 cands.append((idx, p["employee_id"], p["job_id"]))
         cands.sort()
         free = [c for c in cands if c[1] not in allocated_ids]
-        chosen = free[:n]
-        for c in chosen:
-            allocated_ids.add(c[1])
+        room = [c for c in free if taken.get(c[2], 0) < cap.get(c[2], 0)]
+        chosen = []
+        for c in free:
+            if len(chosen) >= n:
+                break
+            if taken.get(c[2], 0) < cap.get(c[2], 0):
+                taken[c[2]] = taken.get(c[2], 0) + 1; allocated_ids.add(c[1]); chosen.append(c)
         by_job = {}
         for c in chosen:
             by_job[c[2]] = by_job.get(c[2], 0) + 1
-        backfill.append({"job_id": jid, "title": ctx["jobs"][jid]["title"], "seats_left": n, "candidates": len(cands), "available": len(free),
-                         "allocated": len(chosen), "unfilled": n - len(chosen),
+        backfill.append({"job_id": jid, "title": ctx["jobs"][jid]["title"], "seats_left": n, "candidates": len(cands), "available": len(room),
+                         "allocated": len(chosen), "unfilled": n - len(chosen), "ids": [c[1] for c in chosen],
                          "from": [{"job_id": k, "title": ctx["jobs"][k]["title"], "people": v} for k, v in sorted(by_job.items(), key=lambda kv: (-kv[1], kv[0]))]})
     vacated_total = sum(vacated.values())
     backfill_allocated = sum(b["allocated"] for b in backfill)
@@ -180,10 +188,12 @@ def run(ctx: dict, overrides: dict | None = None) -> dict:
     cost["per_filled_seat"] = round(cost["total"] / filled) if filled else 0
     cost["same_outcome_all_hire"] = round(filled * hire_cost)
     cost["all_hire_for_comparison"] = round(seats * hire_cost)
-    cost["backfill_optional"] = round(vacated_total * backfill_cost)
+    cost["backfill_internal"] = round(backfill_allocated * backfill_cost)
+    cost["backfill_outside"] = round(backfill_unfilled * hire_cost)
+    cost["backfill_optional"] = cost["backfill_internal"] + cost["backfill_outside"]
     cost["total_with_backfill"] = cost["total"] + cost["backfill_optional"]
 
-    # narrative lines the page and the deck print, so the words come from the same run as the numbers
+    # narrative lines the page and the report print, so the words come from the same run as the numbers
     src_jobs = {}
     for b in backfill:
         for f in b["from"]:
@@ -194,7 +204,7 @@ def run(ctx: dict, overrides: dict | None = None) -> dict:
     elif backfill_allocated == 0:
         refill = f"{vacated_total} seats are vacated and nobody nearby is available to refill them."
     else:
-        refill = f"{vacated_total} seats are vacated; {backfill_allocated} can be refilled from nearby jobs, mostly " + ", ".join(f"{t} ({n})" for t, n in src_sorted[:3]) + (f"; {backfill_unfilled} would need outside hires." if backfill_unfilled else ".")
+        refill = f"{vacated_total} seats are vacated; {backfill_allocated} can be refilled from nearby jobs within the same release cap, mostly " + ", ".join(f"{t} ({n})" for t, n in src_sorted[:3]) + (f"; {backfill_unfilled} stay empty unless hired outside." if backfill_unfilled else ".")
     pace_line = (f"an assumed pace of {_num(pace)} hires a month (the bank's past pace is {_num(pace_history)})" if pace_assumed else f"the bank's past pace of {_num(pace)} hires a month")
     sentence = f"Move {len(move)}, train {len(train)}, hire {hire_feasible}" + (f", and {shortfall} seats stay empty at the deadline" if shortfall else "")
     return {
@@ -265,7 +275,7 @@ def scenarios(ctx: dict, overrides: dict | None = None) -> list[dict]:
         key = (r["cost"]["total_with_backfill"], r["backfill_summary"]["vacated"], cap)
         if best is None or key < best[0]:
             best = (key, r)
-    out.append(_row("Lowest direct cost", "Search the release cap from 0% to 100%; raise hiring only where training cannot fill; cheapest including backfill.", best[1]))
+    out.append(_row("Lowest total cost", "Search the release cap from 0% to 100%; raise hiring only where training cannot fill; cheapest once every vacated seat is also restored (internally at the allowance, otherwise hired outside).", best[1]))
     o = dict(base); o["release_cap_pct"] = 0
     out.append(_row("Lowest disruption", "Nobody moves; hire every seat, at whatever pace that takes.", _pace_to_fill(ctx, o)))
     return out
