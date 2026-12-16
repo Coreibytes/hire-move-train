@@ -1,5 +1,5 @@
 """A delivery that fails the door check must block the calculation and say how to fix each finding."""
-import subprocess, pathlib, pytest
+import shutil, subprocess, pathlib, pytest
 from hmt import pipeline
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -14,6 +14,7 @@ def test_broken_delivery_is_blocked_with_actions():
     assert len(e.value.findings) == 5
     assert all(f["action"] for f in e.value.findings)
 
+@pytest.mark.skipif(shutil.which('pdftotext') is None, reason='pdftotext not installed')
 def test_pdf_report_has_the_answer_sentence():
     pdf = ROOT / "site" / "Hire_Move_Train_Report.pdf"
     assert pdf.exists()
