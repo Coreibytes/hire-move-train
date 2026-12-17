@@ -149,6 +149,7 @@
       <h3>Which titles matter most</h3>
       <div role="list">${top.map((x, i) => `<button type="button" role="listitem" class="hbar${x.job_id === row.job_id ? ' sel' : ''}" data-job="${x.job_id}" aria-pressed="${x.job_id === row.job_id}"><span>${esc(x.title)}${i === 0 ? ' <em>largest change</em>' : ''}</span><span class="track"><span class="fill" style="width:${x.max / maxv * 100}%"></span></span><span class="num">${x.max}</span></button>`).join('')}</div>
       <p class="small">${none} of ${rows.length} jobs have no shortlist changes under any alternative reading${noneCost ? `; ${noneCost} of those still change cost or replacements and are marked "cost only"` : ''}. The bars count shortlist changes under the worst alternative reading.</p>
+      ${cmp.redirected.n && !(cmp.sameList && !cmp.metrics.some(x => x.changed)) ? `<details><summary>Replacement destinations that change (${cmp.redirected.n})</summary><div class="small">${cmp.redirected.pairs.map(x => `${x.n} from ${esc(data.jobs[x.from].title)} to ${esc(data.jobs[x.to].title)}`).join('; ')}.</div></details>` : ''}
       <details><summary>Who leaves (${cmp.leaving.length}) and who joins (${cmp.joining.length})</summary><h3>Drop off the list</h3>${tbl(cmp.leaving, P0, 'Nobody.')}<h3>Join the list</h3>${tbl(cmp.joining, P1, 'Nobody.')}</details>`;
   }
   function announce(msg) { const el = $('live'); el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 30); }

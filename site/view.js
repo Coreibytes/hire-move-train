@@ -74,13 +74,13 @@
     else if (sameList && !costChanged) sentence = `The shortlist and cost stay the same. ${reText}`;
     else {
       const gap = dOpen === 0 ? `The advisor gap stays at ${b.answer.shortfall}.` : `The advisor gap moves from ${b.answer.shortfall} to ${a.answer.shortfall}.`;
-      const direct = dDirect < 0 ? `cuts direct spending by ${money(dDirect)}` : dDirect > 0 ? `raises direct spending by ${money(dDirect)}` : 'leaves direct spending unchanged';
-      const vac = dVac > 0 ? `leaves ${dVac} more seat${dVac === 1 ? '' : 's'} to refill` : dVac < 0 ? `leaves ${-dVac} fewer seat${dVac === -1 ? '' : 's'} to refill` : 'leaves the same number of seats to refill';
-      const joiner = (dDirect < 0 && dVac > 0) || (dDirect > 0 && dVac < 0) ? ' but ' : ' and ';
-      const tot = dTotal === 0 ? 'Including first-round replacements, the estimate does not change.' : `Including first-round replacements, the estimate ${dTotal > 0 ? 'rises' : 'falls'} by ${money(dTotal)}.`;
+      const direct = dDirect < 0 ? `Direct costs fall by ${money(dDirect)}` : dDirect > 0 ? `Direct costs rise by ${money(dDirect)}` : 'Direct costs stay the same';
+      const vac = dVac > 0 ? `${dVac} more position${dVac === 1 ? '' : 's'} need${dVac === 1 ? 's' : ''} filling` : dVac < 0 ? `${-dVac} fewer position${dVac === -1 ? '' : 's'} need${dVac === -1 ? 's' : ''} filling` : 'the same number of positions need filling';
+      const joiner = (dDirect < 0 && dVac > 0) || (dDirect > 0 && dVac < 0) ? ', but ' : ', and ';
+      const tot = dTotal === 0 ? 'Including first-round replacements, the estimated cost does not change.' : `Including first-round replacements, the estimated cost ${dTotal > 0 ? 'rises' : 'falls'} by ${money(dTotal)}.`;
       const people = sameList ? 'No shortlist changes. ' : '';
-      const hours = dHours !== 0 ? ` Course hours ${dHours > 0 ? 'rise' : 'fall'} from ${b.time.course_hours_total} to ${a.time.course_hours_total}.` : '';
-      sentence = `${people}${gap} This reading ${direct}${joiner}${vac}. ${tot}${hours}${reText ? ' ' + reText : ''}`;
+      // Replacement switches are evidence (see redirected), said in the sentence only when they are the primary finding above.
+      sentence = `${people}${gap} ${direct}${joiner}${vac}. ${tot}`;
     }
     return { job_id: row.job_id, alt, alt_code: altCode, row, r2, stay, leaving, joining, metrics, lead, sentence, sameList, nothing, redirected: re };
   }
