@@ -12,7 +12,7 @@ const DEFAULT = 'Move 2, train 63, hire 22, and 33 seats stay empty at the deadl
   await new Promise(r => srv.listen(0, r)); const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
   for (const width of [320, 390, 768, 1440]) {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 } }); const p = await ctx.newPage(); const errs = [];
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } }); await ctx.route(/gc\.zgo\.at|goatcounter\.com/, r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' })); const p = await ctx.newPage(); const errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
     const T = (n) => `${n} @${width}`;
     const answer = () => p.$eval('.answer', e => e.textContent);
