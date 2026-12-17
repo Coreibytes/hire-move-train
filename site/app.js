@@ -109,7 +109,7 @@
     if (!state.alt || !row.alts.find(a => a.code === state.alt)) { const best = row.alts.slice().sort((a, b) => b.moved - a.moved)[0]; state.alt = best ? best.code : null; }
     const top = rows.filter(r => r.max > 0).slice(0, 8), maxv = Math.max(1, top[0] ? top[0].max : 1);
     const none = rows.filter(r => r.max === 0).length;
-    let result = '<p>This job has no alternative to test.</p>';
+    let result = '<p><strong>Nothing to test.</strong> No other occupation is a plausible reading of this title, so there is no second reading to compare.</p>';
     if (state.alt) {
       const alt = row.alts.find(a => a.code === state.alt);
       const r2 = HMT.decide(data, S, { [row.job_id]: alt.code });
@@ -120,16 +120,20 @@
       const seg = (cls, n, w) => n ? `<div class="${cls}" style="flex:${n} 1 0">${n / total >= .08 ? `${n} ${w}` : ''}</div>` : '';
       const who = (ids, P) => ids.slice(0, 12).map(i => { const p = P.people.find(q => q.employee_id === i); return `<tr><td class="mono">${i}</td><td>${esc(data.jobs[p.job_id].title)}</td><td class="num">${p.near_index === null ? '–' : p.near_index}</td><td class="num">${p.ready_exact} of ${nDwas}</td></tr>`; }).join('');
       const tbl = (ids, P) => ids.length ? `<div class="tw"><table><tr><th>ID</th><th>Current job</th><th class="num">Near</th><th class="num">Ready</th></tr>${who(ids, P)}</table></div>${ids.length > 12 ? `<div class="small">${ids.length - 12} more not shown.</div>` : ''}` : '<div class="small">Nobody.</div>';
+      const cell = (x, y) => `<td class="num${x !== y ? ' diff' : ''}">${x}</td>`;
+      const rowOf = (label, f) => { const x = f(base), y = f(r2); return `<tr><td>${label}</td><td class="num">${x}</td>${cell(y, x)}</tr>`; };
+      const same = joining.length === 0 && leaving.length === 0;
+      const headline = same ? `Read "${esc(row.title)}" as ${esc(alt.title)}: nobody on the shortlist changes.` : `Read "${esc(row.title)}" as ${esc(alt.title)} instead of ${esc(row.chosen_title)}: ${joining.length} ${joining.length === 1 ? 'person joins' : 'people join'} the shortlist and ${leaving.length} drop off.`;
+      const sameAns = base.sentence === r2.sentence;
       result = `
-        <div class="shiftcap">Read "${esc(row.title)}" as ${esc(alt.title)} instead of ${esc(row.chosen_title)}: ${joining.length} people join the shortlist and ${leaving.length} drop off.</div>
+        <div class="shiftcap">${headline}</div>
         <div class="shift" role="img" aria-label="${stay} stay, ${leaving.length} leave, ${joining.length} join">${seg('stay', stay, 'stay')}${seg('leave', leaving.length, 'leave')}${seg('join', joining.length, 'join')}</div>
-        <div class="legend"><span><i class="sw hire"></i>Stay on the list <b>${stay}</b></span><span><i class="sw empty"></i>Drop off <b>${leaving.length}</b></span><span><i class="sw out"></i>Join <b>${joining.length}</b></span></div>
-        <div class="vs">
-          <div><div class="h">The reviewer's link: ${esc(row.chosen_title)}</div><b>${esc(base.sentence)}.</b><br>Cost ${usdc(base.cost.total)}; ${base.backfill_summary.allocated} of ${base.backfill_summary.vacated} vacated seats refilled.</div>
-          <div><div class="h">What if: ${esc(alt.title)}</div><b>${esc(r2.sentence)}.</b><br>Cost ${usdc(r2.cost.total)}; ${r2.backfill_summary.allocated} of ${r2.backfill_summary.vacated} vacated seats refilled.</div>
-        </div>
+        <div class="legend"><span><i class="sw hire"></i>Stay on the list ${stay}</span>${leaving.length ? `<span><i class="sw empty"></i>Drop off ${leaving.length}</span>` : ''}${joining.length ? `<span><i class="sw out"></i>Join ${joining.length}</span>` : ''}</div>
+        <p class="small">${same ? 'Nothing moves, so the numbers below are identical. This is the answer a reviewer wants to hear for a title that is not worth more review time.' : sameAns ? 'The headline answer stays the same, but the people behind it are different, and so are the cost and the refilled seats.' : 'The headline answer changes.'}</p>
+        <div class="tw"><table class="cmp"><tr><th></th><th class="num">Reviewer's link: ${esc(row.chosen_title)}</th><th class="num">What if: ${esc(alt.title)}</th></tr>
+          ${rowOf('Move now', x => x.answer.move)}${rowOf('Train', x => x.answer.train)}${rowOf('Hire', x => x.answer.hire)}${rowOf('Seats left empty', x => x.answer.shortfall)}${rowOf('Cost', x => usdc(x.cost.total))}${rowOf('Vacated seats refilled', x => `${x.backfill_summary.allocated} of ${x.backfill_summary.vacated}`)}${rowOf('People on the list', x => x.plan.move.length + x.plan.train.length)}<tr><td>People swapped versus the reviewer's list</td><td class="num">none</td><td class="num${same ? '' : ' diff'}">${same ? 'none' : `${leaving.length} out, ${joining.length} in`}</td></tr></table></div>
         <p class="small">Which reading would you trust? The reviewer's note for this job: ${esc(data.jobs[row.job_id].link_note)}</p>
-        <details><summary>Who leaves (${leaving.length}) and who joins (${joining.length})</summary><h3>Drop off the list</h3>${tbl(leaving, P0)}<h3>Join the list</h3>${tbl(joining, P1)}</details>`;
+        ${same ? '' : `<details open><summary>Who leaves (${leaving.length}) and who joins (${joining.length})</summary><h3>Drop off the list</h3>${tbl(leaving, P0)}<h3>Join the list</h3>${tbl(joining, P1)}</details>`}`;
     }
     $('lab').innerHTML = `
       <div class="controls">
