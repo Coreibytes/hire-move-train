@@ -125,3 +125,4 @@ footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--lin
 
 .changed { background: #fff4e5; border: 1px solid #f0c48a; color: #7a3e00; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13.5px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .changed button { padding: 4px 10px; }
+.seg span { margin-left: .3em; }

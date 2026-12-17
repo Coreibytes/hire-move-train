@@ -66,17 +66,18 @@
 
   // ---------- scenarios ----------
   function renderScenarios() {
-    const sc = HMT.scenarios(data, S), seats = S.seats;
-    $('scenarios').innerHTML = sc.map((x, i) => `<div class="scard${i === 0 ? ' current' : ''}">
-      <h3>${esc(x.name)}${i === 0 ? ' <span class="tag">showing now</span>' : ''}</h3>
+    const cur = HMT.scenarios(data, S)[0], sc = HMT.scenarios(data, S).slice(1), seats = S.seats;
+    const same = (x) => x.move === cur.move && x.train === cur.train && x.hire === cur.hire && x.release_cap_pct === cur.release_cap_pct && x.hires_per_month === cur.hires_per_month;
+    $('scenarios').innerHTML = sc.map((x, i) => `<div class="scard${same(x) ? ' current' : ''}">
+      <h3>${esc(x.name)}${same(x) ? ' <span class="tag">showing now</span>' : ''}</h3>
       <div class="why">${esc(x.why)}</div>
-      ${seatBar({ move: x.move, train: x.train, hire: x.hire, empty: x.shortfall }, seats, { small: true, legend: i === 0 })}
+      ${seatBar({ move: x.move, train: x.train, hire: x.hire, empty: x.shortfall }, seats, { small: true })}
       <div class="facts">
         <div>Direct cost <b>${usdc(x.cost_total)}</b></div><div>Restore every vacated seat <b>${usdc(x.cost_with_backfill)}</b></div>
         <div>Seats left empty in other jobs <b>${x.backfill_unfilled}</b></div><div>Longest training <b>${x.longest_training_weeks} wk</b></div>
         <div>Release cap <b>${x.release_cap_pct}%</b></div><div>Hires a month <b>${x.hires_per_month}</b>${x.pace_assumed ? ' <span class="assumed">assumed</span>' : ''}</div>
       </div>
-      ${i === 0 ? '' : `<button class="secondary try" data-cap="${x.release_cap_pct}" data-pace="${x.hires_per_month}">Try this</button>`}</div>`).join('');
+      ${same(x) ? '' : `<button class="secondary try" data-cap="${x.release_cap_pct}" data-pace="${x.hires_per_month}">Try this</button>`}</div>`).join('');
   }
   $('scenarios').addEventListener('click', (e) => {
     const b = e.target.closest('button.try'); if (!b) return;

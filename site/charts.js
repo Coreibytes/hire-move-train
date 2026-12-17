@@ -12,9 +12,11 @@
     const parts = PARTS.map(([k, name]) => ({ k, name, n: vals[k] || 0 })).filter(p => p.n > 0);
     const segs = parts.map(p => {
       const pct = p.n / total * 100;
-      return `<div class="seg ${p.k}" style="flex:${p.n} 1 0" title="${esc(p.name)} ${p.n}">${pct >= 7 ? `<b>${p.n}</b>${opts.words === false ? '' : `<span> ${esc(p.name.toLowerCase())}</span>`}` : ''}</div>`;
+      return `<div class="seg ${p.k}" style="flex:${p.n} 1 0" title="${esc(p.name)} ${p.n}">${pct >= 7 ? `<b>${p.n}</b>${opts.words === false || pct < (opts.small ? 24 : 14) ? '' : `<span> ${esc(p.name.toLowerCase())}</span>`}` : ''}</div>`;
     }).join('');
-    const legend = opts.legend === false ? '' : `<div class="legend">${parts.map(p => `<span><i class="sw ${p.k}"></i>${esc(p.name)} <b>${p.n}</b></span>`).join('')}</div>`;
+    // The bar labels every segment wide enough to hold text; the legend names only the thin ones, so no number appears twice.
+    const thin = parts.filter(p => p.n / total * 100 < 7 || p.n / total * 100 < (opts.small ? 24 : 14));
+    const legend = opts.legend === false || !thin.length ? '' : `<div class="legend">${thin.map(p => `<span><i class="sw ${p.k}"></i>${esc(p.name)}${p.n / total * 100 < 7 ? ` <b>${p.n}</b>` : ''}</span>`).join('')}</div>`;
     const label = parts.map(p => `${p.name} ${p.n}`).join(', ');
     return `<div class="seatbar${opts.small ? ' small' : ''}" role="img" aria-label="Seats: ${esc(label)} of ${total}">${segs}</div>${legend}`;
   }
