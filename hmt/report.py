@@ -56,7 +56,7 @@ def build_data(folder: str) -> dict:
         "link_suggestions": sugg, "score_test": score, "evidence": evidence,
         "cannot_tell": [
             "It assumes a person did every activity of each job they held and finished every course they were marked as finishing. Real work data (tickets, projects, notes) would replace that assumption; that is what TechWolf's product infers from.",
-            f"Activities come from a public list tied to standard occupations, not from the bank's own skills. The link-impact table shows what that costs: the reviewer's choice for '{top['title']}' decides the plan for up to {top['max_people_moved']} people, while {zero} of {len(impact)} jobs can take any of their alternative links with no change at all.",
+            "Activities come from a public list tied to standard occupations, not from the bank's own skills. {{impact}}",
             "Licences on file may have lapsed or not be registered with the bank's broker-dealer; the run flags them, it does not verify them.",
             "The past hiring pace is from 24 months of requisitions; a bigger recruiting budget changes it, and the page lets you type an assumed pace, which every output then labels as assumed.",
             "The training path is the cheapest set of catalogue courses that reaches the ready threshold, by hours. The catalogue has no prerequisites; a real one would, and the path would have to respect them. Nobody is assigned a course beyond the threshold, so the hours are a floor, not a development plan.",

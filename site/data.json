@@ -1,7 +1,7 @@
 {
 "label": "Unofficial practice model. Not affiliated with TechWolf. Sample bank, invented people as IDs, public data.",
 "bank": "Harbor Line Bank (invented)",
-"built": "2026-12-17T00:30:32+00:00",
+"built": "2026-12-17T00:31:45+00:00",
 "settings": {
 "bank": "Harbor Line Bank (invented)",
 "target_job_id": "J012",
@@ -286,6 +286,7 @@
 "family": "Retail Branch Network",
 "onet_code": "43-3071.00",
 "onet_title": "Tellers",
+"description": "Process deposits, withdrawals, cashier's checks and payments at the teller line. Balance the cash drawer daily, verify identification and endorsements, and refer customers with account or lending needs to a banker.",
 "link_note": "Reported title and model agree.",
 "dwas": [
 "4.A.1.a.1.n.3",
@@ -335,6 +336,7 @@
 "family": "Retail Branch Network",
 "onet_code": "43-3071.00",
 "onet_title": "Tellers",
+"description": "Lead the teller line: approve transactions above teller limits, open and close the vault, train new tellers and resolve escalated customer issues at the window.",
 "link_note": "Model's first pick; no reported title. Lead role but the same occupation.",
 "dwas": [
 "4.A.1.a.1.n.3",
@@ -384,6 +386,7 @@
 "family": "Retail Branch Network",
 "onet_code": "41-3031.00",
 "onet_title": "Securities, Commodities, and Financial Services Sales Agents",
+"description": "Open checking, savings and certificate accounts, take consumer loan and credit card applications, review customer needs and recommend deposit, card and basic investment products, and refer complex needs to advisors and loan officers.",
 "link_note": "O*NET files Personal Banker under both 41-3031.00 and 43-4141.00 (New Accounts Clerks); model's first pick was Tellers. Chose 41-3031.00 because the bank's description includes recommending investment products. The link-impact table on the page shows how many people each alternative would move.",
 "dwas": [
 "4.A.1.a.1.d.6",
@@ -439,6 +442,7 @@
 "family": "Retail Branch Network",
 "onet_code": "41-3031.00",
 "onet_title": "Securities, Commodities, and Financial Services Sales Agents",
+"description": "Manage a portfolio of affluent branch customers, hold annual reviews, recommend deposit and credit solutions, and partner with financial advisors and mortgage loan originators on referrals.",
 "link_note": "Reported under New Accounts Clerks; model split between Tellers",
 "dwas": [
 "4.A.1.a.1.d.6",
@@ -494,6 +498,7 @@
 "family": "Retail Branch Network",
 "onet_code": "43-4141.00",
 "onet_title": "New Accounts Clerks",
+"description": "Interview customers to open new deposit accounts, verify identity under KYC rules, explain account terms and fees, and set up online banking and debit cards.",
 "link_note": "Reported title and model agree.",
 "dwas": [
 "4.A.1.a.1.n.3",
@@ -538,6 +543,7 @@
 "family": "Contact Center",
 "onet_code": "43-4051.00",
 "onet_title": "Customer Service Representatives",
+"description": "Answer inbound calls and chats about balances, transactions, cards and online banking, resolve disputes within policy and transfer sales opportunities to the right team.",
 "link_note": "Model's first pick (0.80).",
 "dwas": [
 "4.A.2.a.2.a.9",
@@ -580,6 +586,7 @@
 "family": "Consumer and Business Lending",
 "onet_code": "13-2072.00",
 "onet_title": "Loan Officers",
+"description": "Interview consumer and small-business applicants, gather financial records, assess creditworthiness, compute repayment schedules, recommend loan products and submit applications for underwriting.",
 "link_note": "Reported title and model agree (0.96).",
 "dwas": [
 "4.A.1.a.1.d.4",
@@ -633,6 +640,7 @@
 "family": "Consumer and Business Lending",
 "onet_code": "13-2072.00",
 "onet_title": "Loan Officers",
+"description": "Originate residential mortgages: pre-qualify borrowers, explain rate and program options, collect documentation and manage the application through closing.",
 "link_note": "Model's first pick (0.83); no reported title.",
 "dwas": [
 "4.A.1.a.1.d.4",
@@ -686,6 +694,7 @@
 "family": "Consumer and Business Lending",
 "onet_code": "43-4131.00",
 "onet_title": "Loan Interviewers and Clerks",
+"description": "Prepare loan files for underwriting: verify application data, order appraisals and credit reports, check documentation for completeness and keep applicants informed of status.",
 "link_note": "Reported title and model agree.",
 "dwas": [
 "4.A.1.a.1.n.3",
@@ -731,6 +740,7 @@
 "family": "Consumer and Business Lending",
 "onet_code": "13-2041.00",
 "onet_title": "Credit Analysts",
+"description": "Analyze financial statements, cash flow and credit history of business borrowers, write credit memos and recommend approval terms to lending committees.",
 "link_note": "Reported title and model agree (0.98).",
 "dwas": [
 "4.A.2.a.1.i.2",
@@ -761,6 +771,7 @@
 "family": "Consumer and Business Lending",
 "onet_code": "13-2071.00",
 "onet_title": "Credit Counselors",
+"description": "Work with customers in financial hardship: review budgets and debts, explain repayment and modification options, and set up payment plans.",
 "link_note": "Model's first pick (0.95).",
 "dwas": [
 "4.A.1.a.1.w.3",
@@ -795,6 +806,7 @@
 "family": "Wealth Management",
 "onet_code": "13-2052.00",
 "onet_title": "Personal Financial Advisors",
+"description": "Advise individual clients on investments, retirement, insurance and estate planning. Interview clients to gather financial information, assess their financial status, build financial plans, recommend investments and implement decisions, and review plans annually.",
 "link_note": "Reported under both 13-2052.00 and 41-3031.00; this is the target seat and the bank's description is advisory",
 "dwas": [
 "4.A.1.a.1.w.3",
@@ -838,6 +850,7 @@
 "family": "Wealth Management",
 "onet_code": "13-2052.00",
 "onet_title": "Personal Financial Advisors",
+"description": "Support senior advisors: prepare financial plans and proposals, gather client financial information, monitor portfolios and handle client service requests while building toward an independent book.",
 "link_note": "Model's first pick (0.78). Same occupation as the target; associates count as near with activities partly shown.",
 "dwas": [
 "4.A.1.a.1.w.3",
@@ -881,6 +894,7 @@
 "family": "Wealth Management",
 "onet_code": "41-3031.00",
 "onet_title": "Securities, Commodities, and Financial Services Sales Agents",
+"description": "Take and execute securities orders for self-directed clients, explain products and market conditions, and refer clients who want advice to a financial advisor.",
 "link_note": "Reported title 41-3031.00; model's first pick was Investment Fund Managers",
 "dwas": [
 "4.A.1.a.1.d.6",
@@ -936,6 +950,7 @@
 "family": "Wealth Management",
 "onet_code": "41-3021.00",
 "onet_title": "Insurance Sales Agents",
+"description": "Sell life, annuity and long-term-care products to bank customers, interview clients about coverage needs and coordinate with advisors on planning cases.",
 "link_note": "Reported title and model agree.",
 "dwas": [
 "4.A.1.a.1.n.2",
@@ -984,6 +999,7 @@
 "family": "Retail Branch Network",
 "onet_code": "11-3031.00",
 "onet_title": "Financial Managers",
+"description": "Run a branch: lead bankers and tellers, own the branch's deposit and loan goals, resolve customer escalations, approve exceptions and maintain operational controls.",
 "link_note": "Reported title 11-3031.00 (O*NET lists Branch Manager under Financial Managers); model's picks were Sales Managers and Chief Executives",
 "dwas": [
 "4.A.1.a.2.c.4",
@@ -1030,6 +1046,7 @@
 "family": "Finance",
 "onet_code": "13-2051.00",
 "onet_title": "Financial and Investment Analysts",
+"description": "Build budgets, forecasts and variance analysis for business lines, prepare monthly management reports and analyze profitability.",
 "link_note": "Reported title and model agree.",
 "dwas": [
 "4.A.1.b.1.b.4",
@@ -1083,6 +1100,7 @@
 "family": "Finance",
 "onet_code": "13-2051.00",
 "onet_title": "Financial and Investment Analysts",
+"description": "Monitor daily liquidity, forecast cash positions, execute funding and investment transactions for the bank's own portfolio and report on interest-rate risk.",
 "link_note": "Model sent it to Credit Analysts (0.69) and Treasurers and Controllers (0.69); neither fits an analyst role. Chose 13-2051.00.",
 "dwas": [
 "4.A.1.b.1.b.4",
@@ -1136,6 +1154,7 @@
 "family": "Risk and Compliance",
 "onet_code": "13-1041.00",
 "onet_title": "Compliance Officers",
+"description": "Monitor transactions and processes for regulatory compliance, investigate alerts, document findings and support examinations.",
 "link_note": "Model's first pick (0.87); reported title points to Financial Examiners",
 "dwas": [
 "4.A.1.a.1.e.1",
@@ -1171,6 +1190,7 @@
 "family": "Technology",
 "onet_code": "15-1252.00",
 "onet_title": "Software Developers",
+"description": "Design, build and maintain the bank's digital banking and internal applications, write tests and participate in code review and on-call.",
 "link_note": "Reported title and model agree.",
 "dwas": [
 "4.A.1.a.2.j.3",
@@ -1207,6 +1227,7 @@
 "family": "Wealth Management",
 "onet_code": "11-3031.00",
 "onet_title": "Financial Managers",
+"description": "Lead wealth operations: plan and direct the unit's financial activities, oversee advisors' compliance with policy, review financial reports and manage the unit's budget.",
 "link_note": "Model's first pick (0.95).",
 "dwas": [
 "4.A.1.a.2.c.4",
@@ -1253,6 +1274,7 @@
 "family": "Wealth Management",
 "onet_code": "43-4011.00",
 "onet_title": "Brokerage Clerks",
+"description": "Handle service requests for advisory clients: account opening paperwork, money movement, document preparation and scheduling of reviews.",
 "link_note": "Model's first pick (0.55)",
 "dwas": [
 "4.A.1.a.2.c.1",
@@ -8877,18 +8899,42 @@
 }
 ],
 "related_index": {
-"43-3011.00": {
-"43-4041.00": 1,
-"43-4051.00": 3,
-"43-3071.00": 4,
-"43-4131.00": 11,
-"13-2041.00": 12,
-"43-4141.00": 13,
+"43-4011.00": {
+"41-3031.00": 1,
+"43-4141.00": 2,
+"43-4051.00": 4,
+"43-3071.00": 5,
+"43-4131.00": 8,
+"43-4041.00": 9,
+"43-3011.00": 10,
+"13-2051.00": 11,
+"13-2052.00": 12,
+"43-9061.00": 13,
 "13-2072.00": 14,
-"13-2071.00": 15,
-"43-4011.00": 16,
-"11-3031.00": 17,
-"13-2052.00": 19
+"11-3031.00": 15,
+"13-2041.00": 18
+},
+"15-1254.00": {
+"15-1252.00": 3,
+"15-1251.00": 4
+},
+"43-3071.00": {
+"43-4141.00": 1,
+"43-4041.00": 3,
+"43-4011.00": 5,
+"41-3031.00": 6,
+"43-3011.00": 7,
+"43-4131.00": 9,
+"43-4051.00": 11,
+"13-2041.00": 12,
+"13-2072.00": 13,
+"11-3031.00": 14,
+"43-9061.00": 17
+},
+"43-9061.00": {
+"43-4051.00": 14,
+"43-4011.00": 17,
+"43-4111.00": 18
 },
 "11-2022.00": {
 "11-1021.00": 9,
@@ -8898,110 +8944,16 @@
 "13-2051.00": 18,
 "43-4011.00": 19
 },
-"13-2041.00": {
-"43-4041.00": 1,
-"13-2072.00": 2,
-"43-4131.00": 3,
-"13-2071.00": 4,
-"13-2051.00": 5,
+"11-3031.01": {
+"13-2061.00": 2,
+"11-1011.00": 3,
+"11-3031.00": 4,
+"13-2031.00": 5,
 "13-2052.00": 6,
-"13-2054.00": 7,
-"13-2061.00": 9,
-"41-3031.00": 10,
-"43-3011.00": 11,
-"11-3031.00": 12,
-"11-3031.03": 14,
-"43-3071.00": 15,
-"13-2053.00": 16,
-"13-2031.00": 17
-},
-"13-1041.00": {
-"11-9199.02": 1,
-"13-1041.07": 5
-},
-"13-2031.00": {
-"11-3031.01": 2,
-"11-3031.00": 3,
-"13-2041.00": 4,
-"13-2052.00": 5,
-"13-2061.00": 6,
-"11-3031.03": 15,
-"13-2051.00": 17,
-"13-2054.00": 19,
-"11-1011.00": 20
-},
-"43-4041.00": {
-"13-2041.00": 1,
-"43-4131.00": 2,
-"13-2072.00": 3,
-"43-3011.00": 4,
-"13-2071.00": 5,
-"43-4051.00": 6,
-"43-4141.00": 9,
-"43-3071.00": 11,
-"11-3031.00": 12,
-"13-2052.00": 13,
-"41-3031.00": 16,
-"43-4011.00": 18,
-"13-2061.00": 20
-},
-"15-1254.00": {
-"15-1252.00": 3,
-"15-1251.00": 4
-},
-"41-3021.00": {
-"43-4051.00": 3,
-"13-2052.00": 4,
-"41-3031.00": 5,
-"13-2053.00": 6,
-"13-2072.00": 7,
-"43-4041.00": 8,
-"13-2071.00": 9,
+"11-3031.03": 7,
+"11-1021.00": 9,
 "13-2051.00": 10,
-"43-4141.00": 14,
-"43-4131.00": 15,
-"13-2054.00": 18,
-"11-3031.00": 19,
-"13-2041.00": 20
-},
-"11-3031.00": {
-"13-2051.00": 2,
-"13-2052.00": 3,
-"13-2041.00": 4,
-"13-2072.00": 5,
-"13-2054.00": 6,
-"41-3031.00": 7,
-"11-3031.01": 8,
-"13-2061.00": 9,
-"11-3031.03": 10,
-"43-4041.00": 12,
-"13-2071.00": 14,
-"43-4141.00": 15,
-"43-4011.00": 17,
-"13-2031.00": 18,
-"43-3071.00": 20
-},
-"13-2052.00": {
-"13-2051.00": 1,
-"13-2071.00": 2,
-"41-3031.00": 3,
-"11-3031.03": 4,
-"13-2054.00": 5,
-"13-2072.00": 6,
-"11-3031.00": 8,
-"41-3021.00": 9,
-"13-2061.00": 10,
-"13-2041.00": 11,
-"43-4041.00": 14,
-"43-4011.00": 15,
-"43-4141.00": 16,
-"43-4131.00": 17,
-"11-3031.01": 18,
-"13-2031.00": 20
-},
-"11-1021.00": {
-"11-1011.00": 1,
-"11-2022.00": 10
+"13-2041.00": 15
 },
 "41-3031.00": {
 "13-2051.00": 1,
@@ -9018,184 +8970,6 @@
 "11-3031.00": 14,
 "43-4041.00": 15,
 "41-3021.00": 19
-},
-"43-3071.00": {
-"43-4141.00": 1,
-"43-4041.00": 3,
-"43-4011.00": 5,
-"41-3031.00": 6,
-"43-3011.00": 7,
-"43-4131.00": 9,
-"43-4051.00": 11,
-"13-2041.00": 12,
-"13-2072.00": 13,
-"11-3031.00": 14,
-"43-9061.00": 17
-},
-"43-4131.00": {
-"13-2072.00": 1,
-"43-4041.00": 2,
-"13-2041.00": 3,
-"13-2071.00": 4,
-"43-3011.00": 5,
-"43-4141.00": 7,
-"43-4011.00": 8,
-"41-3031.00": 10,
-"13-2052.00": 11,
-"43-3071.00": 12,
-"11-3031.00": 14,
-"13-2053.00": 17,
-"13-2061.00": 20
-},
-"13-2061.00": {
-"11-9199.02": 2,
-"13-2041.00": 4,
-"11-3031.01": 5,
-"13-2054.00": 6,
-"11-3031.00": 7,
-"13-2051.00": 8,
-"43-4041.00": 9,
-"13-2072.00": 10,
-"11-1011.00": 12,
-"13-2052.00": 13,
-"11-3031.03": 14,
-"13-2031.00": 15
-},
-"43-4011.00": {
-"41-3031.00": 1,
-"43-4141.00": 2,
-"43-4051.00": 4,
-"43-3071.00": 5,
-"43-4131.00": 8,
-"43-4041.00": 9,
-"43-3011.00": 10,
-"13-2051.00": 11,
-"13-2052.00": 12,
-"43-9061.00": 13,
-"13-2072.00": 14,
-"11-3031.00": 15,
-"13-2041.00": 18
-},
-"43-4111.00": {
-"29-2099.08": 2,
-"43-9061.00": 3,
-"43-4051.00": 8
-},
-"13-2053.00": {
-"13-2054.00": 1,
-"13-2041.00": 2,
-"13-2072.00": 3,
-"41-3021.00": 4,
-"13-2052.00": 6,
-"41-3031.00": 7,
-"43-4131.00": 8,
-"13-2051.00": 9,
-"13-2071.00": 10,
-"43-4041.00": 12,
-"43-4011.00": 13,
-"11-3031.03": 16,
-"13-2061.00": 17,
-"11-3031.00": 19
-},
-"15-1251.00": {
-"15-1252.00": 1,
-"15-1254.00": 11
-},
-"15-1252.00": {
-"15-1251.00": 4,
-"15-1254.00": 9
-},
-"29-2099.08": {},
-"43-4051.00": {
-"43-4041.00": 4,
-"43-4141.00": 5,
-"43-4011.00": 8,
-"43-3011.00": 9,
-"43-9061.00": 14,
-"41-3021.00": 16,
-"43-3071.00": 19
-},
-"41-9021.00": {
-"41-3031.00": 4,
-"13-2051.00": 5,
-"13-2072.00": 7,
-"11-2022.00": 9,
-"41-3021.00": 10,
-"43-4011.00": 11,
-"43-4131.00": 13,
-"13-2052.00": 15,
-"43-4141.00": 16,
-"13-2071.00": 18,
-"13-2041.00": 19,
-"43-4041.00": 20
-},
-"13-2071.00": {
-"13-2052.00": 1,
-"13-2072.00": 2,
-"43-4041.00": 3,
-"13-2041.00": 4,
-"43-4131.00": 5,
-"13-2051.00": 6,
-"41-3031.00": 7,
-"11-3031.00": 9,
-"43-3011.00": 10,
-"43-4141.00": 11,
-"43-4051.00": 14,
-"41-3021.00": 15
-},
-"11-3031.01": {
-"13-2061.00": 2,
-"11-1011.00": 3,
-"11-3031.00": 4,
-"13-2031.00": 5,
-"13-2052.00": 6,
-"11-3031.03": 7,
-"11-1021.00": 9,
-"13-2051.00": 10,
-"13-2041.00": 15
-},
-"11-9199.02": {
-"13-1041.07": 1,
-"13-1041.00": 4,
-"13-2061.00": 11,
-"11-1011.00": 12,
-"13-2054.00": 19
-},
-"13-2051.00": {
-"13-2052.00": 1,
-"41-3031.00": 2,
-"11-3031.03": 3,
-"13-2054.00": 4,
-"13-2041.00": 6,
-"11-3031.00": 7,
-"13-2072.00": 8,
-"43-4011.00": 9,
-"13-2071.00": 11,
-"13-2061.00": 14,
-"41-9021.00": 17,
-"11-2022.00": 19
-},
-"43-4141.00": {
-"43-3071.00": 1,
-"43-4011.00": 2,
-"43-4051.00": 4,
-"41-3031.00": 5,
-"43-4041.00": 6,
-"13-2072.00": 7,
-"43-3011.00": 8,
-"43-4131.00": 9,
-"13-2052.00": 10,
-"11-3031.00": 11,
-"13-2071.00": 12,
-"13-2051.00": 14,
-"13-2041.00": 15,
-"43-9061.00": 17,
-"41-3021.00": 19
-},
-"43-9061.00": {
-"43-4051.00": 14,
-"43-4011.00": 17,
-"43-4111.00": 18
 },
 "13-2072.00": {
 "43-4131.00": 1,
@@ -9215,6 +8989,166 @@
 "13-2061.00": 15,
 "41-9021.00": 16
 },
+"43-4131.00": {
+"13-2072.00": 1,
+"43-4041.00": 2,
+"13-2041.00": 3,
+"13-2071.00": 4,
+"43-3011.00": 5,
+"43-4141.00": 7,
+"43-4011.00": 8,
+"41-3031.00": 10,
+"13-2052.00": 11,
+"43-3071.00": 12,
+"11-3031.00": 14,
+"13-2053.00": 17,
+"13-2061.00": 20
+},
+"13-2051.00": {
+"13-2052.00": 1,
+"41-3031.00": 2,
+"11-3031.03": 3,
+"13-2054.00": 4,
+"13-2041.00": 6,
+"11-3031.00": 7,
+"13-2072.00": 8,
+"43-4011.00": 9,
+"13-2071.00": 11,
+"13-2061.00": 14,
+"41-9021.00": 17,
+"11-2022.00": 19
+},
+"43-4111.00": {
+"29-2099.08": 2,
+"43-9061.00": 3,
+"43-4051.00": 8
+},
+"11-1011.00": {
+"11-1021.00": 1,
+"11-3031.01": 3,
+"11-9199.02": 6,
+"11-3031.00": 9,
+"13-2061.00": 18,
+"11-2022.00": 20
+},
+"11-1021.00": {
+"11-1011.00": 1,
+"11-2022.00": 10
+},
+"13-2052.00": {
+"13-2051.00": 1,
+"13-2071.00": 2,
+"41-3031.00": 3,
+"11-3031.03": 4,
+"13-2054.00": 5,
+"13-2072.00": 6,
+"11-3031.00": 8,
+"41-3021.00": 9,
+"13-2061.00": 10,
+"13-2041.00": 11,
+"43-4041.00": 14,
+"43-4011.00": 15,
+"43-4141.00": 16,
+"43-4131.00": 17,
+"11-3031.01": 18,
+"13-2031.00": 20
+},
+"15-1252.00": {
+"15-1251.00": 4,
+"15-1254.00": 9
+},
+"43-4051.00": {
+"43-4041.00": 4,
+"43-4141.00": 5,
+"43-4011.00": 8,
+"43-3011.00": 9,
+"43-9061.00": 14,
+"41-3021.00": 16,
+"43-3071.00": 19
+},
+"15-1251.00": {
+"15-1252.00": 1,
+"15-1254.00": 11
+},
+"13-2053.00": {
+"13-2054.00": 1,
+"13-2041.00": 2,
+"13-2072.00": 3,
+"41-3021.00": 4,
+"13-2052.00": 6,
+"41-3031.00": 7,
+"43-4131.00": 8,
+"13-2051.00": 9,
+"13-2071.00": 10,
+"43-4041.00": 12,
+"43-4011.00": 13,
+"11-3031.03": 16,
+"13-2061.00": 17,
+"11-3031.00": 19
+},
+"43-4041.00": {
+"13-2041.00": 1,
+"43-4131.00": 2,
+"13-2072.00": 3,
+"43-3011.00": 4,
+"13-2071.00": 5,
+"43-4051.00": 6,
+"43-4141.00": 9,
+"43-3071.00": 11,
+"11-3031.00": 12,
+"13-2052.00": 13,
+"41-3031.00": 16,
+"43-4011.00": 18,
+"13-2061.00": 20
+},
+"13-2071.00": {
+"13-2052.00": 1,
+"13-2072.00": 2,
+"43-4041.00": 3,
+"13-2041.00": 4,
+"43-4131.00": 5,
+"13-2051.00": 6,
+"41-3031.00": 7,
+"11-3031.00": 9,
+"43-3011.00": 10,
+"43-4141.00": 11,
+"43-4051.00": 14,
+"41-3021.00": 15
+},
+"49-2011.00": {},
+"43-4141.00": {
+"43-3071.00": 1,
+"43-4011.00": 2,
+"43-4051.00": 4,
+"41-3031.00": 5,
+"43-4041.00": 6,
+"13-2072.00": 7,
+"43-3011.00": 8,
+"43-4131.00": 9,
+"13-2052.00": 10,
+"11-3031.00": 11,
+"13-2071.00": 12,
+"13-2051.00": 14,
+"13-2041.00": 15,
+"43-9061.00": 17,
+"41-3021.00": 19
+},
+"13-2031.00": {
+"11-3031.01": 2,
+"11-3031.00": 3,
+"13-2041.00": 4,
+"13-2052.00": 5,
+"13-2061.00": 6,
+"11-3031.03": 15,
+"13-2051.00": 17,
+"13-2054.00": 19,
+"11-1011.00": 20
+},
+"13-1041.07": {
+"11-9199.02": 2,
+"13-1041.00": 5,
+"13-2054.00": 14
+},
 "13-2054.00": {
 "13-2051.00": 2,
 "11-3031.03": 3,
@@ -9227,13 +9161,96 @@
 "13-1041.07": 13,
 "11-9199.02": 16
 },
-"11-1011.00": {
-"11-1021.00": 1,
-"11-3031.01": 3,
-"11-9199.02": 6,
-"11-3031.00": 9,
-"13-2061.00": 18,
-"11-2022.00": 20
+"11-3031.00": {
+"13-2051.00": 2,
+"13-2052.00": 3,
+"13-2041.00": 4,
+"13-2072.00": 5,
+"13-2054.00": 6,
+"41-3031.00": 7,
+"11-3031.01": 8,
+"13-2061.00": 9,
+"11-3031.03": 10,
+"43-4041.00": 12,
+"13-2071.00": 14,
+"43-4141.00": 15,
+"43-4011.00": 17,
+"13-2031.00": 18,
+"43-3071.00": 20
+},
+"43-3011.00": {
+"43-4041.00": 1,
+"43-4051.00": 3,
+"43-3071.00": 4,
+"43-4131.00": 11,
+"13-2041.00": 12,
+"43-4141.00": 13,
+"13-2072.00": 14,
+"13-2071.00": 15,
+"43-4011.00": 16,
+"11-3031.00": 17,
+"13-2052.00": 19
+},
+"13-2061.00": {
+"11-9199.02": 2,
+"13-2041.00": 4,
+"11-3031.01": 5,
+"13-2054.00": 6,
+"11-3031.00": 7,
+"13-2051.00": 8,
+"43-4041.00": 9,
+"13-2072.00": 10,
+"11-1011.00": 12,
+"13-2052.00": 13,
+"11-3031.03": 14,
+"13-2031.00": 15
+},
+"41-3021.00": {
+"43-4051.00": 3,
+"13-2052.00": 4,
+"41-3031.00": 5,
+"13-2053.00": 6,
+"13-2072.00": 7,
+"43-4041.00": 8,
+"13-2071.00": 9,
+"13-2051.00": 10,
+"43-4141.00": 14,
+"43-4131.00": 15,
+"13-2054.00": 18,
+"11-3031.00": 19,
+"13-2041.00": 20
+},
+"41-9021.00": {
+"41-3031.00": 4,
+"13-2051.00": 5,
+"13-2072.00": 7,
+"11-2022.00": 9,
+"41-3021.00": 10,
+"43-4011.00": 11,
+"43-4131.00": 13,
+"13-2052.00": 15,
+"43-4141.00": 16,
+"13-2071.00": 18,
+"13-2041.00": 19,
+"43-4041.00": 20
+},
+"29-2099.08": {},
+"13-2041.00": {
+"43-4041.00": 1,
+"13-2072.00": 2,
+"43-4131.00": 3,
+"13-2071.00": 4,
+"13-2051.00": 5,
+"13-2052.00": 6,
+"13-2054.00": 7,
+"13-2061.00": 9,
+"41-3031.00": 10,
+"43-3011.00": 11,
+"11-3031.00": 12,
+"11-3031.03": 14,
+"43-3071.00": 15,
+"13-2053.00": 16,
+"13-2031.00": 17
 },
 "11-3031.03": {
 "13-2051.00": 1,
@@ -9249,11 +9266,16 @@
 "43-4011.00": 16,
 "11-1011.00": 19
 },
-"49-2011.00": {},
-"13-1041.07": {
-"11-9199.02": 2,
-"13-1041.00": 5,
-"13-2054.00": 14
+"11-9199.02": {
+"13-1041.07": 1,
+"13-1041.00": 4,
+"13-2061.00": 11,
+"11-1011.00": 12,
+"13-2054.00": 19
+},
+"13-1041.00": {
+"11-9199.02": 1,
+"13-1041.07": 5
 }
 },
 "occ_table": {
@@ -11314,7 +11336,7 @@
 ],
 "cannot_tell": [
 "It assumes a person did every activity of each job they held and finished every course they were marked as finishing. Real work data (tickets, projects, notes) would replace that assumption; that is what TechWolf's product infers from.",
-"Activities come from a public list tied to standard occupations, not from the bank's own skills. The link-impact table shows what that costs: the reviewer's choice for 'Personal Banker' decides the plan for up to 42 people, while 6 of 21 jobs can take any of their alternative links with no change at all.",
+"Activities come from a public list tied to standard occupations, not from the bank's own skills. {{impact}}",
 "Licences on file may have lapsed or not be registered with the bank's broker-dealer; the run flags them, it does not verify them.",
 "The past hiring pace is from 24 months of requisitions; a bigger recruiting budget changes it, and the page lets you type an assumed pace, which every output then labels as assumed.",
 "The training path is the cheapest set of catalogue courses that reaches the ready threshold, by hours. The catalogue has no prerequisites; a real one would, and the path would have to respect them. Nobody is assigned a course beyond the threshold, so the hours are a floor, not a development plan.",

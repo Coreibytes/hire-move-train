@@ -1,9 +1,9 @@
 """Link each bank job to a standard occupation (O*NET-SOC code).
 
 Step 1, code: exact match of the bank title against O*NET titles and the Sample of Reported Titles.
-Step 2, model: TechWolf's open JobBERT-v2 (MIT, huggingface.co/TechWolf/JobBERT-v2) scores the bank title and
-        description against every O*NET occupation title; the top three become suggestions.
-Step 3, person: a reviewer confirms one code per job in data/sample_bank/job_links_reviewed.csv. Only the
+Step 2, model: TechWolf's open JobBERT-v2 (MIT, huggingface.co/TechWolf/JobBERT-v2) scores the bank's job TITLE
+        against every O*NET occupation title; the top three become suggestions. It does not read the description.
+Step 3, person: a reviewer reads the job description and confirms one code per job in data/sample_bank/job_links_reviewed.csv. Only the
         reviewed file feeds the tables. Suggestions are evidence, never the answer.
 """
 from __future__ import annotations

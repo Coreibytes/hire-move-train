@@ -17,7 +17,6 @@ def test_personal_banker_is_the_link_that_matters_most():
             assert sum(a["answer"].values()) == DATA["settings"]["seats"]
 
 
-def test_limits_text_quotes_the_computed_number_not_a_headcount():
-    top = max(DATA["link_impact"], key=lambda r: r["max_people_moved"])
+def test_limits_text_is_filled_in_by_the_page_from_the_active_run_not_frozen():
     text = " ".join(DATA["cannot_tell"])
-    assert f"up to {top['max_people_moved']} people" in text and "moves 70 people" not in text
+    assert "{{impact}}" in text and "moves 70 people" not in text and "up to 42 people" not in text

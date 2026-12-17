@@ -51,7 +51,7 @@ def build(folder: str, link_overrides: dict | None = None) -> dict:
         near_index = 0 if code == T else next((x["index"] for x in rel if x["code"] == T), None)
         job_rows[j["job_id"]] = {
             "job_id": j["job_id"], "title": j["job_title"], "family": j["job_hierarchy_level_2"], "onet_code": code, "onet_title": occ[code]["title"],
-            "link_note": links[j["job_id"]]["note"], "dwas": sorted(occ_dwas.get(code, {})), "n_dwas": len(occ_dwas.get(code, {})),
+            "description": (j.get("job_description") or "").strip(), "link_note": links[j["job_id"]]["note"], "dwas": sorted(occ_dwas.get(code, {})), "n_dwas": len(occ_dwas.get(code, {})),
             "dwa_overlap_exact": len(set(occ_dwas.get(code, {})) & set(target_dwas)),
             "dwa_overlap_group": len({iwa for d, iwa in target_iwas.items() if iwa in {dwa[x]["iwa"] for x in occ_dwas.get(code, {})}}),
             "near_index": near_index, "near_tier": next((x["tier"] for x in rel if x["code"] == T), None),
