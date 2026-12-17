@@ -44,6 +44,7 @@ const DEFAULT = 'Move 2, train 63, hire 22, and 33 seats stay empty at the deadl
     await p.click('#back-default'); await settle();
     ok(T('reset default plan'), (await answer()) === DEFAULT);
     ok(T('reset default title'), await p.$eval('#lab-job', e => e.value) === 'J003');
+    ok(T('reset opening comparison'), await p.inputValue('#lab-alt') === '43-4141.00');
     // infeasible: 5000 seats in 1 month
     await p.evaluate(() => { document.getElementById('assump').open = true; });
     await p.fill('#f_months', '1'); await p.fill('#f_seats', '5000'); await settle();

@@ -32,8 +32,12 @@
   const q = HMTS.parseQuery(data, location.search);
   if (q.errors.length) return fail('This report link has settings the model refuses.', q.errors);
   const { esc, fmt, usd, usdc, seatBar } = HMTC;
-  const S = q.settings, sample = HMTV.isSample(data, S, q.job, q.alt);
+  const S = q.settings;
   const view = HMTV.build(data, S, { job: q.job, alt: q.alt });
+  const sample = HMTV.isSample(data, S, view.selected.job, view.selected.alt);
+  const reportKind = sample ? 'Sample PDF · bank defaults' : HMTS.isDefault(data, S)
+    ? 'Current plan · bank defaults with your title comparison'
+    : 'Current plan · your settings';
   const r = view.r, a = r.answer, c = r.cost, bs = r.backfill_summary, dn = r.do_nothing, seats = S.seats, cmp = view.compare, nd = data.target.dwas.length;
   const people = a.move + a.train, covered = seats - a.shortfall;
   const sc = view.scenarios.slice(1);
@@ -58,7 +62,7 @@
   <div class="page">
     <h1>Hire, Move or Train</h1>
     <div class="stamp">${esc(data.label)} By <a href="https://www.linkedin.com/in/habibferdous">Habib Ferdous</a> \u00b7 linkedin.com/in/habibferdous \u00b7 Built ${esc(data.built.slice(0, 10))}. ${esc(data.bank)}.</div>
-    <div class="kind${sample ? '' : ' changed'}">${sample ? 'Sample PDF \u00b7 bank defaults' : 'Current plan \u00b7 your settings, not the bank\u2019s figures'}</div>${settingsNote}
+    <div class="kind${sample ? '' : ' changed'}">${reportKind}</div>${settingsNote}
     <section class="hero">
       <div class="need">${esc(data.bank.replace(' (invented)', ''))} needs <b>${seats}</b> more ${esc(data.target.title)}s in <b>${S.months}</b> months.</div>
       <div class="covered"><span class="big">${covered} of ${seats}</span> advisor seats covered \u00b7 <span class="open">${a.shortfall} open</span></div>

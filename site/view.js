@@ -2,6 +2,9 @@
 // the title experiment for every job and the comparison for the selected job and alternative.
 (function (root) {
   const H = typeof HMT !== 'undefined' ? HMT : require('./decide.js');
+  const settings = typeof HMTS !== 'undefined' ? HMTS : require('./settings.js');
+  // Start with Personal Banker as New Accounts Clerks, before testing an advisor role.
+  const opening = { job: 'J003', alt: '43-4141.00' };
   const ids = (r) => new Set(r.plan.move.concat(r.plan.train).map(x => x.employee_id));
   const money = (n) => '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
   const signed = (n, f) => n === 0 ? '0' : (n > 0 ? '+' : '\u2212') + f(Math.abs(n));
@@ -93,8 +96,11 @@
     const scenarios = H.scenarios(data, S);
     const rows = impactRows(data, S, r, baseIds);
     const impact = { base: r, baseIds, rows };
-    let row = rows.find(x => x.job_id === sel.job) || rows[0];
-    let altCode = sel.alt && row.alts.some(a => a.code === sel.alt) ? sel.alt : (row.alts[0] ? row.alts[0].code : null);
+    // Only the opening example changes. Explicit selections and impact rankings take precedence.
+    const useOpening = !sel.job && !sel.alt && settings.isDefault(data, { ...settings.defaults(data), ...S });
+    const choice = useOpening ? opening : sel;
+    const row = rows.find(x => x.job_id === choice.job) || rows[0];
+    const altCode = row.alts.find(a => a.code === choice.alt)?.code ?? row.alts[0]?.code ?? null;
     // The comparison is shown whenever the reviewed list has people or any alternative reading has any effect.
     const visible = baseIds.size > 0 || rows.some(x => x.anyEffect);
     const cmp = altCode && visible ? compare(data, S, row, altCode, r, baseIds) : null;
@@ -105,7 +111,7 @@
   // True when the page's settings and selected comparison are exactly what the sample PDF shows.
   let defSel = null;
   function isSample(data, S, job, alt) {
-    if (!HMTS.isDefault(data, S)) return false;
+    if (!settings.isDefault(data, S)) return false;
     if (!job) return true;
     if (!defSel) { const keep = cache; defSel = build(data, S, {}).selected; cache = keep; }
     return job === defSel.job && (alt || defSel.alt) === defSel.alt;

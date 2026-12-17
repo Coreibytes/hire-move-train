@@ -42,9 +42,27 @@ async function run(){
   const copy=async sel=>p.locator(sel).allInnerTexts().then(t=>t.join(' '));
   const printUrl=async()=>p.getAttribute('#print-live','href');
   await load();
-  check('Baseline comparison', (await copy('#lab')).includes('686,500') && (await copy('#lab')).includes('21 out'));
+  check('Opening comparison starts with Personal Banker as New Accounts Clerks',
+    await p.inputValue('#lab-job')==='J003' && await p.inputValue('#lab-alt')==='43-4141.00' &&
+    (await copy('#lab-lead')).includes('2 out · 2 in'));
+  check('Opening hint identifies the advisor comparison', (await copy('#alt-hint')).includes('Personal Financial Advisors'));
   const box=await p.locator('a[href="#lab-section"]').first().boundingBox();
   check('Title jump fits the first mobile screen',box && box.y+box.height<=844,box ? 'y='+Math.round(box.y):'missing');
+  await p.selectOption('#lab-alt','13-2052.00');
+  await p.waitForFunction(()=>document.querySelector('#lab-lead')?.textContent.includes('21 out'));
+  check('Advisor reading replaces the hint with the result', (await copy('#alt-hint'))==='42 shortlist changes');
+  check('Advisor comparison changes 42 names but keeps the reviewed plan',
+    (await copy('#lab-lead')).includes('21 out · 21 in') && (await copy('#lab')).includes('686,500') &&
+    (await copy('.covered')).includes('33 open'));
+  await load(await printUrl());
+  check('Print retains the advisor comparison with the bank settings',
+    (await copy('.kind')).includes('bank defaults with your title comparison') &&
+    (await copy('#rpt')).includes('Personal Financial Advisors') && (await copy('#rpt')).includes('686,500'));
+  await load('report.html');
+  check('Sample report matches the opening comparison',
+    (await copy('#rpt')).includes('New Accounts Clerks') && (await copy('#rpt')).includes('2 out · 2 in'));
+  await load('index.html?job=J003&alt=13-2072.00');
+  check('An explicit Loan Officers link still wins',await p.inputValue('#lab-alt')==='13-2072.00');
   await load('index.html#lab-section');
   const top=await p.locator('#lab-section').boundingBox();
   console.log('INFO cold mobile link, section top relative to viewport:',Math.round(top.y));

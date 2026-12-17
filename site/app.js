@@ -123,6 +123,13 @@
     const top = rows.filter(x => x.max > 0).slice(0, 8), maxv = Math.max(1, top[0] ? top[0].max : 1), none = rows.filter(x => x.max === 0).length, noneCost = rows.filter(x => x.max === 0 && x.anyEffect).length;
     if (!view.visible || !cmp) { $('lab').innerHTML = `<p><strong>Nothing to compare.</strong> ${esc(HMTV.NO_SHORTLIST)}</p>`; return; }
     const row = view.rows.find(x => x.job_id === view.selected.job), altCode = view.selected.alt, sug = data.link_suggestions.find(s => s.job_id === row.job_id);
+    const nextReading = HMTV.isSample(data, S, row.job_id, altCode)
+      ? row.alts.find(a => a.code === '13-2052.00' && a.moved > cmp.alt.moved) : null;
+    const hint = nextReading ? `Try “${esc(nextReading.title)}” to see ${nextReading.moved} shortlist changes.`
+      : cmp.alt.moved ? `${cmp.alt.moved} shortlist changes`
+      : cmp.alt.costOnly ? 'no shortlist changes, cost differs'
+      : cmp.alt.redirectOnly ? 'no shortlist changes, replacements redirected'
+      : cmp.alt.effect ? 'no shortlist changes, other effects' : 'no shortlist changes';
     const firstGuess = sug ? sug.jobbert_top[0] : null;
     const job = data.jobs[row.job_id];
     const metricRows = cmp.metrics.map(m => `<tr><th scope="row">${esc(m.label)}</th><td class="num">${esc(m.reviewed)}</td><td class="num${m.changed ? ' diff' : ''}">${esc(m.alternative)}</td><td class="num${m.changed ? ' diff' : ''}">${esc(m.change)}</td></tr>`).join('');
@@ -136,8 +143,8 @@
       <div class="controls">
         <div><label for="lab-job">Job title</label><select id="lab-job">${rows.map(x => `<option value="${x.job_id}"${x.job_id === row.job_id ? ' selected' : ''}>${esc(x.title)}${x.max === 0 && x.anyEffect ? ' \u00b7 cost only' : ''}</option>`).join('')}</select>
           <div class="small selhint" id="job-hint">${row.headcount} people \u00b7 ${row.max ? `up to ${row.max} shortlist changes` : row.anyEffect ? 'no shortlist changes, some cost or replacement effects' : 'no shortlist changes'}</div></div>
-        <div><label for="lab-alt">Read it as</label><select id="lab-alt">${row.alts.map((a, i) => `<option value="${a.code}"${a.code === altCode ? ' selected' : ''}>${esc(a.title)}${i === 0 && a.moved > 0 ? ' \u00b7 largest' : ''}</option>`).join('')}</select>
-          <div class="small selhint" id="alt-hint">${cmp.alt.moved ? `${cmp.alt.moved} shortlist changes` : cmp.alt.costOnly ? 'no shortlist changes, cost differs' : cmp.alt.redirectOnly ? 'no shortlist changes, replacements redirected' : cmp.alt.effect ? 'no shortlist changes, other effects' : 'no shortlist changes'}</div></div>
+        <div><label for="lab-alt">Read it as</label><select id="lab-alt" aria-describedby="alt-hint">${row.alts.map((a, i) => `<option value="${a.code}"${a.code === altCode ? ' selected' : ''}>${esc(a.title)}${i === 0 && a.moved > 0 ? ' \u00b7 largest' : ''}</option>`).join('')}</select>
+          <div class="small selhint" id="alt-hint">${hint}</div></div>
       </div>
       <div class="lead2" id="lab-lead">${esc(cmp.lead)}</div>
       <div class="shift" role="img" aria-label="${cmp.stay} stay, ${cmp.leaving.length} leave, ${cmp.joining.length} join">${seg('stay', cmp.stay)}${seg('leave', cmp.leaving.length)}${seg('join', cmp.joining.length)}</div>
