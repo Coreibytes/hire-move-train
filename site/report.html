@@ -3,84 +3,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css">
 <style>
- body { background:#fff; } .rpt { max-width: 8.6in; margin: 0 auto; zoom: .82; }
+ body { background:#fff; } .rpt { max-width: 8.6in; margin: 0 auto; zoom: .82; padding: 0 10px; }
  .rpt h1 { font-size: 26px; color: var(--navy); margin: 14px 0 2px; }
- .rpt .stamp { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+ .rpt .stamp { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+ .rpt .kind { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); color: var(--navy); margin-bottom: 8px; }
+ .rpt .kind.changed { background: #fff4e5; border-color: #f0c48a; color: #7a3e00; }
  .rpt section { margin: 16px 0; } .rpt table { font-size: 11.5px; } .rpt .page { break-after: page; }
  .rpt .hero h2.answer { font-size: 24px; }
- .rpt h2, .rpt h3 { break-after: avoid; } .rpt tr, .rpt .kpi, .rpt .scard, .rpt .hbar { break-inside: avoid; }
- .rpt .scn { grid-template-columns: repeat(3, 1fr); } .rpt .kpis { grid-template-columns: repeat(4, 1fr); }
- .rpt .scard .facts { grid-template-columns: 1fr 1fr; font-size: 11px; } .rpt table { table-layout: auto; width: 100%; } .rpt .page { padding-bottom: 0; }
+ .rpt h2, .rpt h3 { break-after: avoid; } .rpt tr, .rpt .kpi, .rpt .hbar { break-inside: avoid; }
+ .rpt .kpis { grid-template-columns: repeat(4, 1fr); } .rpt .actions { display: none; }
+ .rpt .cmpt th[scope=row] { min-width: 0; } .rpt .cmpt .why { display: none; }
  .rpt .foot { font-size: 10.5px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 14px; padding-top: 6px; }
  .rpt ul.plain { margin: 4px 0; padding-left: 18px; }
+ .rpt .errbox { margin: 40px auto; max-width: 560px; }
  @page { size: Letter; margin: .55in .5in; }
- @media print { * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .banner { display:none; } }
+ @media print { * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .banner { display: none; } }
 </style></head>
 <body><div class="rpt" id="rpt"><p>Loading…</p></div>
-<script src="decide.js"></script><script src="charts.js"></script>
+<script src="decide.js"></script><script src="settings.js"></script><script src="view.js"></script><script src="charts.js"></script>
 <script>
 (async function () {
-  const data = await (await fetch('data.json')).json();
+  const root = document.getElementById('rpt');
+  const fail = (title, items) => { root.innerHTML = `<div class="block errbox" role="alert"><b>${HMTC.esc(title)}</b>${items.length ? '<ul class="plain">' + items.map(i => `<li>${HMTC.esc(i)}</li>`).join('') + '</ul>' : ''}<p class="small">Open the report from the page's "Print current plan" button, or use the sample PDF for the bank's figures.</p></div>`; document.body.dataset.ready = 'error'; };
+  let data;
+  try { const res = await fetch('data.json'); if (!res.ok) throw new Error(res.status); data = await res.json(); } catch (e) { return fail('The data file did not load, so there is nothing to print.', []); }
+  if (!data.door_check.good.passed) return fail('The delivery failed the data check, so no report exists for it.', data.door_check.good.findings.map(f => `${f.file} row ${f.row === null ? '-' : f.row}: ${f.message}`));
+  const q = HMTS.parseQuery(data, location.search);
+  if (q.errors.length) return fail('This report link has settings the model refuses.', q.errors);
   const { esc, fmt, usd, usdc, seatBar } = HMTC;
-  const S = Object.assign({}, data.settings); S.hires_per_month = data.pace.hires_per_month;
-  const r = HMT.decide(data, S), a = r.answer, c = r.cost, bs = r.backfill_summary, dn = r.do_nothing, seats = S.seats;
-  const ids = (x) => new Set(x.plan.move.concat(x.plan.train).map(p => p.employee_id));
-  const baseIds = ids(r);
-  const rows = data.link_impact.map(li => {
-    const alts = li.alternatives.map(al => { const q = HMT.decide(data, S, { [li.job_id]: al.code }); const s = ids(q); let e = 0, l = 0; s.forEach(i => { if (!baseIds.has(i)) e++; }); baseIds.forEach(i => { if (!s.has(i)) l++; }); return { title: al.title, code: al.code, e, l, moved: e + l, sentence: q.sentence, cost: q.cost.total, refilled: q.backfill_summary.allocated, vacated: q.backfill_summary.vacated }; });
-    return { li, alts, max: alts.reduce((m, x) => Math.max(m, x.moved), 0) };
-  }).sort((x, y) => y.max - x.max);
-  const top = rows[0], topAlt = top.alts.slice().sort((x, y) => y.moved - x.moved)[0];
-  const maxv = Math.max(1, top.max), shown = rows.filter(x => x.max > 0).slice(0, 8);
-  const stay = baseIds.size - topAlt.l, total = stay + topAlt.l + topAlt.e;
-  const seg = (cls, n, w) => n ? `<div class="${cls}" style="flex:${n} 1 0">${n / total >= .08 ? n + ' ' + w : ''}</div>` : '';
-  const sc = HMT.scenarios(data, S).slice(1);
+  const S = q.settings, sample = HMTS.isDefault(data, S) && !q.job;
+  const view = HMTV.build(data, S, { job: q.job, alt: q.alt });
+  const r = view.r, a = r.answer, c = r.cost, bs = r.backfill_summary, dn = r.do_nothing, seats = S.seats, cmp = view.compare, nd = data.target.dwas.length;
+  const people = a.move + a.train, covered = seats - a.shortfall;
+  const sc = view.scenarios.slice(1);
   const dc = data.door_check, files = Object.values(dc.good.files), nrows = files.reduce((s, f) => s + f.rows, 0);
-  const people = a.move + a.train, nd = data.target.dwas.length;
-  document.getElementById('rpt').innerHTML = `
+  const rows = view.impact.rows, shown = rows.filter(x => x.max > 0).slice(0, 6), maxv = Math.max(1, shown[0] ? shown[0].max : 1);
+  const impactText = rows[0].max === 0 ? 'At these settings no alternative reading of any job title changes the shortlist.' : `At these settings another reading of \u2018${rows[0].title}\u2019 changes the shortlist by up to ${rows[0].max} people, and ${rows.filter(x => x.max === 0).length} of ${rows.length} jobs change nothing under any alternative reading.`;
+  const scRows = sc.map(x => x.feasible
+    ? `<tr><th scope="row">${esc(x.name)}</th><td class="num">${x.release_cap_pct}%${x.policy_exception ? ' (policy exception)' : ''}</td><td class="num">${x.hires_per_month}${x.pace_assumed ? ' assumed' : ''}</td><td class="num">${x.move} / ${x.train} / ${x.hire}</td><td class="num">${x.shortfall}</td><td class="num">${x.backfill_unfilled}</td><td class="num">${usdc(x.cost_total)} / ${usdc(x.cost_with_backfill)}</td></tr>`
+    : `<tr><th scope="row">${esc(x.name)}</th><td colspan="6"><strong>Not feasible:</strong> needs ${fmt(x.required_hires_per_month)} hires a month; the model allows ${fmt(x.allowed_max)}.</td></tr>`).join('');
+  const labBlock = (!cmp) ? `<p><strong>Nobody is on the shortlist at these settings</strong>, so no reading of a job title can change it.</p>` : `
+      <p class="lead2">${esc(cmp.lead)}</p>
+      <div class="shift"><div class="stay" style="flex:${cmp.stay} 1 0"></div>${cmp.leaving.length ? `<div class="leave" style="flex:${cmp.leaving.length} 1 0"></div>` : ''}${cmp.joining.length ? `<div class="join" style="flex:${cmp.joining.length} 1 0"></div>` : ''}</div>
+      <ul class="legend keys"><li><i class="sw hire"></i>Stay on the list <b>${cmp.stay}</b></li>${cmp.leaving.length ? `<li><i class="sw empty"></i>Drop off <b>${cmp.leaving.length}</b></li>` : ''}${cmp.joining.length ? `<li><i class="sw out"></i>Join <b>${cmp.joining.length}</b></li>` : ''}</ul>
+      <p class="readas"><span class="h">Job</span> ${esc(cmp.row.title)} <span class="h">Reviewed reading</span> ${esc(cmp.row.chosen_title)} <span class="h">Alternative</span> ${esc(cmp.alt.title)}</p>
+      <table class="cmp"><thead><tr><th>Metric</th><th class="num">Reviewed</th><th class="num">Alternative</th><th class="num">Change</th></tr></thead><tbody>${cmp.metrics.map(m => `<tr><th scope="row">${esc(m.label)}</th><td class="num">${esc(m.reviewed)}</td><td class="num${m.changed ? ' diff' : ''}">${esc(m.alternative)}</td><td class="num${m.changed ? ' diff' : ''}">${esc(m.change)}</td></tr>`).join('')}</tbody></table>
+      <p class="verdict">${esc(cmp.sentence)}</p>
+      <h3>Which titles matter most (people whose plan changes under the worst alternative)</h3>
+      ${shown.map(x => `<div class="hbar"><div>${esc(x.title)}</div><div class="track"><div class="fill" style="width:${x.max / maxv * 100}%"></div></div><div class="num">${x.max}</div></div>`).join('')}
+      <p class="small">${rows.filter(x => x.max === 0).length} of ${rows.length} jobs change nothing under any alternative reading, so a reviewer's time goes to the top rows.</p>`;
+  const settingsNote = sample ? '' : `<div class="small">Settings: ${HMTS.KEYS.map(k => `${HMTS.NAMES[k]} ${S[k]}`).join(' \u00b7 ')}</div>`;
+  root.innerHTML = `
   <div class="page">
     <h1>Hire, Move or Train</h1>
-    <div class="stamp">${esc(data.label)} Built ${esc(data.built.slice(0, 10))}. ${esc(data.bank)}.</div>
+    <div class="stamp">${esc(data.label)} By <a href="https://www.linkedin.com/in/habibferdous">Habib Ferdous</a> \u00b7 linkedin.com/in/habibferdous \u00b7 Built ${esc(data.built.slice(0, 10))}. ${esc(data.bank)}.</div>
+    <div class="kind${sample ? '' : ' changed'}">${sample ? 'Sample PDF \u00b7 bank defaults' : 'Current plan \u00b7 your settings, not the bank\u2019s figures'}</div>${settingsNote}
     <section class="hero">
       <div class="need">${esc(data.bank.replace(' (invented)', ''))} needs <b>${seats}</b> more ${esc(data.target.title)}s in <b>${S.months}</b> months.</div>
+      <div class="covered"><span class="big">${covered} of ${seats}</span> advisor seats covered \u00b7 <span class="open">${a.shortfall} open</span></div>
       <h2 class="answer">${esc(r.sentence)}.</h2>
       <div class="rowlabel">The plan</div>${seatBar({ move: a.move, train: a.train, hire: a.hire, empty: a.shortfall }, seats)}
-      <div class="rowlabel">If nothing changes (past hiring pace ${dn.pace_history} a month)</div>${seatBar({ hire: Math.min(seats, dn.hires_at_past_pace), empty: dn.gap }, seats, { small: true, legend: false })}
+      <div class="rowlabel">If nothing changes (past hiring pace ${dn.pace_history} a month)</div>${seatBar({ hire: Math.min(seats, dn.hires_at_past_pace), empty: dn.gap }, seats, { small: true })}
       <div class="kpis">
-        <div class="kpi"><div class="label">Cost</div><div class="big">${usdc(c.total)}</div><div class="sub">for ${c.filled_seats} filled seats (${usd(c.per_filled_seat)} each). Hiring those ${c.filled_seats} outside: ${usdc(c.same_outcome_all_hire)}.</div></div>
+        <div class="kpi"><div class="label">Direct cost</div><div class="big">${usdc(c.total)}</div><div class="sub">for ${c.filled_seats} filled seats (${usd(c.per_filled_seat)} each). Hiring those ${c.filled_seats} outside: ${usdc(c.same_outcome_all_hire)}.</div></div>
         <div class="kpi"><div class="label">Time</div><div class="big">${r.time.longest_training_weeks} wk</div><div class="sub">longest training path; the deadline is ${r.time.weeks_available} weeks away.</div></div>
-        <div class="kpi"><div class="label">Left behind</div><div class="big">${bs.vacated} seats</div><div class="sub">${bs.allocated} refilled from nearby jobs, ${bs.unfilled} stay empty. Refilling all of them adds ${usdc(c.backfill_optional)}.</div></div>
-        <div class="kpi"><div class="label">People decide</div><div class="big">${people}</div><div class="sub">each must want the move; ${bs.jobs} managers must agree on timing.</div></div>
+        <div class="kpi"><div class="label">Left behind</div><div class="big">${bs.vacated} seats</div><div class="sub">${bs.vacated ? `${bs.allocated} refilled from nearby jobs, ${bs.unfilled} stay empty. Direct plus first-round estimate: ${usdc(c.total_with_backfill)}.` : 'Nobody moves, so no seat is vacated.'}</div></div>
+        <div class="kpi"><div class="label">People decide</div><div class="big">${people}</div><div class="sub">${people ? `each must want the move; ${bs.jobs} job types lose people.` : 'nobody is on a list under these settings.'}</div></div>
       </div>
     </section>
     <section><h2>Three ways to close every seat</h2>
-      <div class="scn">${sc.map((x, i) => `<div class="scard"><h3>${esc(x.name)}</h3><div class="why">${esc(x.why)}</div>${seatBar({ move: x.move, train: x.train, hire: x.hire, empty: x.shortfall }, seats, { small: true })}<div class="facts"><div>Direct cost <b>${usdc(x.cost_total)}</b></div><div>With every vacated seat restored <b>${usdc(x.cost_with_backfill)}</b></div><div>Seats left empty elsewhere <b>${x.backfill_unfilled}</b></div><div>Release cap <b>${x.release_cap_pct}%</b></div><div>Hires a month <b>${x.hires_per_month}</b>${x.pace_assumed ? ' (assumed)' : ''}</div></div></div>`).join('')}</div>
-      <p class="small">${esc(r.narrative.refill)}</p>
+      <table class="cmpt"><thead><tr><th>Plan</th><th class="num">Release cap</th><th class="num">Planned hires a month</th><th class="num">Move / train / hire</th><th class="num">Advisor gap</th><th class="num">First-round vacancies</th><th class="num">Direct / direct plus first-round</th></tr></thead><tbody>${scRows}</tbody></table>
+      <p class="small">${esc(r.narrative.refill)} Direct spend is training plus outside advisor hires; direct plus first-round adds the first round of replacements (internal at the allowance, the rest hired outside).</p>
     </section>
   </div>
   <div class="page">
-    <section><h2>One job title can change who is on the list</h2>
-      <p class="shiftcap">Same bank. Same ${data.counts && data.counts.people || data.people.length} employees. Read “${esc(top.li.title)}” as ${esc(topAlt.title)} instead of ${esc(top.li.chosen_title)}: ${topAlt.e} people join the shortlist and ${topAlt.l} drop off.</p>
-      <div class="shift">${seg('stay', stay, 'stay')}${seg('leave', topAlt.l, 'leave')}${seg('join', topAlt.e, 'join')}</div>
-      <div class="legend"><span><i class="sw hire"></i>Stay on the list <b>${stay}</b></span><span><i class="sw empty"></i>Drop off <b>${topAlt.l}</b></span><span><i class="sw out"></i>Join <b>${topAlt.e}</b></span></div>
-      <div class="vs"><div><div class="h">Reviewer's link: ${esc(top.li.chosen_title)}</div><b>${esc(r.sentence)}.</b><br>Cost ${usdc(c.total)}; ${bs.allocated} of ${bs.vacated} vacated seats refilled.</div><div><div class="h">What if: ${esc(topAlt.title)}</div><b>${esc(topAlt.sentence)}.</b><br>Cost ${usdc(topAlt.cost)}; ${topAlt.refilled} of ${topAlt.vacated} vacated seats refilled.</div></div>
-      <h3>Which titles matter most (people whose plan changes under the worst alternative)</h3>
-      ${shown.map(x => `<div class="hbar"><div>${esc(x.li.title)}</div><div class="track"><div class="fill" style="width:${x.max / maxv * 100}%"></div></div><div class="num">${x.max}</div></div>`).join('')}
-      <p class="small">${rows.filter(x => x.max === 0).length} of ${rows.length} jobs change nothing under any alternative link, so a reviewer's time goes to the top rows.</p>
-    </section>
-    <section><h2>Data check: bad data stops the run</h2>
-      <div class="pass"><b>Clean delivery passed.</b> ${files.length} files, ${fmt(nrows)} rows, 0 findings.</div>
-      <p>A second delivery with ${dc.broken.findings.length} planted mistakes is rejected before anything is calculated: no shortlist, no cost, no scenarios.</p>
-      <table><tr><th>File</th><th class="num">Row</th><th>What is wrong</th><th>Corrective action</th></tr>${dc.broken.findings.map(f => `<tr><td class="mono">${esc(f.file)}</td><td class="num">${f.row === null ? '–' : f.row}</td><td>${esc(f.message)}</td><td>${esc(f.action)}</td></tr>`).join('')}</table>
+    <section><h2>One job title can change who is on the list</h2>${labBlock}</section>
+    <section><h2>How the answer is built</h2>
+      <ol class="plain">${data.evidence.map(e => `<li><strong>${esc(e.step.replace(/^\d+\.\s*/, ''))}.</strong> <span class="small">${esc(e.source)}</span></li>`).join('')}</ol>
+      <p class="small">Near means O*NET's related list for a person's job names the advisor job within the closest ${S.near_depth}; ready means at least ${S.ready_min} of ${nd} advisor work activities already shown; no job gives up more than ${S.release_cap_pct}% of its people, counting those pulled in to refill vacated seats. Refills are a maximum matching: the largest number of vacated seats that nearby people can fill within each job's cap, nearest first.</p>
     </section>
   </div>
   <div>
-    <section><h2>How the answer is built</h2>
-      <ol class="plain">${data.evidence.map(e => `<li><strong>${esc(e.step.replace(/^\d+\.\s*/, ''))}.</strong> <span class="small">${esc(e.source)}</span></li>`).join('')}</ol>
-      <p class="small">Near means O*NET's related list for a person's job names the advisor job within the closest ${S.near_depth}; ready means at least ${S.ready_min} of ${nd} advisor work activities already shown; no job gives up more than ${S.release_cap_pct}% of its people, counting those pulled in to refill vacated seats.</p>
+    <section><h2>Data check: bad data stops the run</h2>
+      <div class="pass"><b>Clean delivery passed.</b> ${files.length} files, ${fmt(nrows)} rows, ${dc.good.findings.length} findings.</div>
+      <p>A second delivery with ${dc.broken.findings.length} planted mistakes is rejected before anything is calculated: no shortlist, no cost, no scenarios.</p>
+      <table><tr><th>File</th><th class="num">Row</th><th>What is wrong</th><th>Corrective action</th></tr>${dc.broken.findings.map(f => `<tr><td class="mono">${esc(f.file)}</td><td class="num">${f.row === null ? '\u2013' : f.row}</td><td>${esc(f.message)}</td><td>${esc(f.action)}</td></tr>`).join('')}</table>
     </section>
-    <section><h2>What this cannot tell you</h2><ul class="plain">${data.cannot_tell.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
-    <div class="foot">${esc(data.label)} O*NET data: ${esc(data.sources.onet)}, used under CC BY 4.0; O*NET® is a trademark of the U.S. Department of Labor, Employment and Training Administration. JobBERT-v2 is TechWolf's open model (MIT). BLS figures: Occupational Outlook Handbook. Code, tests and data: github.com/Coreibytes/hire-move-train. Live model: coreibytes.github.io/hire-move-train.</div>
+    <section><h2>What this cannot tell you</h2><ul class="plain">${data.cannot_tell.map(t => `<li>${esc(t.replace('{{impact}}', impactText))}</li>`).join('')}</ul></section>
+    <div class="foot">${esc(data.label)} Built by Habib Ferdous, linkedin.com/in/habibferdous. O*NET data: ${esc(data.sources.onet)}, used under CC BY 4.0; O*NET® is a trademark of the U.S. Department of Labor, Employment and Training Administration. JobBERT-v2 is TechWolf's open model (MIT). BLS figures: Occupational Outlook Handbook. Code, tests and data: github.com/Coreibytes/hire-move-train. Live model: coreibytes.github.io/hire-move-train.</div>
   </div>`;
   document.body.dataset.ready = '1';
 })();

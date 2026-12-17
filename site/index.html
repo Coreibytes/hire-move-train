@@ -7,19 +7,20 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="banner">Unofficial practice model by Coreibytes. Not affiliated with TechWolf. The bank and its people are invented; O*NET, BLS and the JobBERT-v2 model are real.</div>
-<div class="blocked-bar" id="blocked-bar"><span id="blocked-text"></span><button id="unblock-btn">Use the clean delivery</button></div>
+<div class="banner">Unofficial practice model by <a href="https://www.linkedin.com/in/habibferdous" target="_blank" rel="noopener">Habib Ferdous</a>. Not affiliated with TechWolf. The bank and its people are invented; O*NET, BLS and the JobBERT-v2 model are real.</div>
+<div class="blocked-bar" id="blocked-bar" role="alert"><span id="blocked-text"></span> <span>Pick "Clean delivery" in the data check to continue.</span></div>
+<div id="live" class="sr" aria-live="polite"></div>
 <header>
   <h1>Hire, move or train?</h1>
-  <p class="q" id="subtitle">Loading the sample bank…</p>
+  <p class="q" id="subtitle">A practice client engagement on public data: a made-up bank, real occupation data, one decision.</p>
 </header>
 <main>
 <section id="hero-section"><div class="hero" id="hero"></div></section>
 
 <section id="compare-section">
   <h2>Three ways to close every seat</h2>
-  <p class="lead">Each card is the same calculation run again with different settings. Pick one with "Try this" and the whole page follows.</p>
-  <div class="scn" id="scenarios"></div>
+  <p class="lead">Each row is the same calculation run again with different settings. Apply one and the whole page follows.</p>
+  <div id="scenarios"></div>
 </section>
 
 <section id="assump-section">
@@ -33,7 +34,7 @@
 
 <section id="lab-section">
   <h2>What one job title can change</h2>
-  <p class="lead">The bank's jobs are mapped to standard occupations. Change how one title is read and watch who enters and leaves the shortlist. Same bank, same 600 people, same rules.</p>
+  <p class="lead">The bank's jobs are mapped to standard occupations. Change how one title is read and see who enters and leaves the shortlist, and what it does to cost and replacements. Same bank, same 600 people, same rules. This is a comparison only; the plan above keeps the reviewed mapping.</p>
   <div class="lab" id="lab"></div>
 </section>
 
@@ -57,7 +58,8 @@
 
 <section>
   <h2>Report and code</h2>
-  <p><a class="btn" href="Hire_Move_Train_Report.pdf" download>Download the PDF report</a> <a class="btn secondary" id="report-link" href="report.html" target="_blank" rel="noopener">Report for my settings (print to PDF)</a></p>
+  <p class="exports"><a class="btn secondary" id="sample-pdf" href="Hire_Move_Train_Report.pdf" download>Sample PDF · bank defaults</a> <a class="btn" id="print-live" href="report.html" target="_blank" rel="noopener" aria-disabled="true">Print current plan</a></p>
+  <p class="small" id="print-note"></p>
   <ul class="plain">
     <li><a href="https://github.com/Coreibytes/hire-move-train" target="_blank" rel="noopener">Repository</a>: data files in TechWolf's published formats, the door check, the link review, the decision run, the tests and this page.</li>
     <li><a href="https://github.com/Coreibytes/hire-move-train/blob/main/docs/system_map.md" target="_blank" rel="noopener">System map</a> of the bank's systems and where each file comes from.</li>
@@ -69,6 +71,8 @@
 </main>
 <footer id="footer"></footer>
 <script src="decide.js"></script>
+<script src="settings.js"></script>
+<script src="view.js"></script>
 <script src="charts.js"></script>
 <script src="app.js"></script>
 </body>
