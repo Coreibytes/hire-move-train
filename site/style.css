@@ -163,3 +163,4 @@ button.hbar.sel { background: var(--soft); box-shadow: inset 3px 0 0 var(--navy)
   table.cmp { font-size: 12.5px; } table.cmp th, table.cmp td { padding: 4px 4px; }
 }
 @media (max-width: 400px) { .kpis { grid-template-columns: 1fr 1fr; } .kpi .sub { font-size: 11.5px; } .kpi .big { font-size: 18px; } .hbar, button.hbar { grid-template-columns: 100px 1fr 44px; } .actions .btn { flex: 1 1 100%; text-align: center; } }
+.selhint { margin-top: 4px; color: var(--muted, #5b6770); } .lab select { max-width: 100%; }

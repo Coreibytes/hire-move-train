@@ -2,6 +2,6 @@
   "name": "hire-move-train",
   "private": true,
   "description": "Browser regression tests and the PDF generator for the Hire, Move or Train practice model.",
-  "scripts": { "test:browser": "node tests/browser/regression.js", "pdf": "node tools/make_pdf.js" },
+  "scripts": { "test:browser": "node tests/browser/regression.js && node tests/browser/followup_checks.cjs", "pdf": "node tools/make_pdf.js" },
   "devDependencies": { "playwright": "^1.49.0" }
 }

@@ -52,6 +52,11 @@ def _num(x: float) -> str:
     return str(int(x)) if float(x) == int(x) else repr(float(x))
 
 
+def _r0(x: float) -> int:
+    """Whole-number display rounding shared with decide.js: halves round up (Python's round() rounds halves to even)."""
+    return int(math.floor(x + 0.5))
+
+
 def _r1(x: float) -> float:
     """The one display rounding rule, shared with decide.js: one decimal, halves round up."""
     return math.floor(x * 10 + 0.5) / 10
@@ -156,7 +161,7 @@ def run(ctx: dict, overrides: dict | None = None) -> dict:
             groups["train"].append({"employee_id": p["employee_id"], "job_id": p["job_id"], "near_index": p["near_index"], "ready": p["ready_exact"], "ready_after": p["ready_exact"] + covered,
                                     "courses": ids, "hours": _r1(hours), "weeks": _r1(weeks), "weeks_exact": weeks, "needs_licence": not p["licence_ok"]})
         else:
-            groups["too_far"].append({"employee_id": p["employee_id"], "job_id": p["job_id"], "why": f"{round(weeks)} weeks to ready, deadline {round(weeks_available)}"})
+            groups["too_far"].append({"employee_id": p["employee_id"], "job_id": p["job_id"], "why": f"{_r0(weeks)} weeks to ready, deadline {_r0(weeks_available)}"})
     groups["train"].sort(key=lambda x: (x["weeks_exact"], x["employee_id"]))
     groups["move_now"].sort(key=lambda x: (x["near_index"], -x["ready"], x["employee_id"]))
 
@@ -241,14 +246,14 @@ def run(ctx: dict, overrides: dict | None = None) -> dict:
 
     train_weeks = max([x["weeks_exact"] for x in train], default=0)
     train_hours = _r1(sum(x["hours"] for x in train))
-    cost = {"move": 0, "train": round(len(train) * train_cost), "hire": round(hire_feasible * hire_cost)}
+    cost = {"move": 0, "train": _r0(len(train) * train_cost), "hire": _r0(hire_feasible * hire_cost)}
     cost["total"] = cost["train"] + cost["hire"]
     cost["filled_seats"] = filled
-    cost["per_filled_seat"] = round(cost["total"] / filled) if filled else 0
-    cost["same_outcome_all_hire"] = round(filled * hire_cost)
-    cost["all_hire_for_comparison"] = round(seats * hire_cost)
-    cost["backfill_internal"] = round(backfill_allocated * backfill_cost)
-    cost["backfill_outside"] = round(backfill_unfilled * hire_cost)
+    cost["per_filled_seat"] = _r0(cost["total"] / filled) if filled else 0
+    cost["same_outcome_all_hire"] = _r0(filled * hire_cost)
+    cost["all_hire_for_comparison"] = _r0(seats * hire_cost)
+    cost["backfill_internal"] = _r0(backfill_allocated * backfill_cost)
+    cost["backfill_outside"] = _r0(backfill_unfilled * hire_cost)
     cost["backfill_optional"] = cost["backfill_internal"] + cost["backfill_outside"]
     cost["total_with_backfill"] = cost["total"] + cost["backfill_optional"]
 
@@ -310,7 +315,7 @@ def _pace_to_fill(ctx: dict, o: dict) -> dict:
     if r["answer"]["shortfall"] == 0:
         return r
     months = int(r["settings"]["months"]); need = r["answer"]["hire" ] + r["answer"]["shortfall"]
-    pace = math.ceil(need / months * 100) / 100
+    pace = ((100 * need + months - 1) // months) / 100  # exact integer ceiling: 11 hires in 5 months is 2.20
     if pace > MAX_PACE:
         o2 = dict(o); o2["hires_per_month"] = MAX_PACE
         gap = run(ctx, o2)["answer"]["shortfall"]

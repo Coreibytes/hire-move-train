@@ -32,27 +32,27 @@
   const q = HMTS.parseQuery(data, location.search);
   if (q.errors.length) return fail('This report link has settings the model refuses.', q.errors);
   const { esc, fmt, usd, usdc, seatBar } = HMTC;
-  const S = q.settings, sample = HMTS.isDefault(data, S) && !q.job;
+  const S = q.settings, sample = HMTV.isSample(data, S, q.job, q.alt);
   const view = HMTV.build(data, S, { job: q.job, alt: q.alt });
   const r = view.r, a = r.answer, c = r.cost, bs = r.backfill_summary, dn = r.do_nothing, seats = S.seats, cmp = view.compare, nd = data.target.dwas.length;
   const people = a.move + a.train, covered = seats - a.shortfall;
   const sc = view.scenarios.slice(1);
   const dc = data.door_check, files = Object.values(dc.good.files), nrows = files.reduce((s, f) => s + f.rows, 0);
   const rows = view.impact.rows, shown = rows.filter(x => x.max > 0).slice(0, 6), maxv = Math.max(1, shown[0] ? shown[0].max : 1);
-  const impactText = rows[0].max === 0 ? 'At these settings no alternative reading of any job title changes the shortlist.' : `At these settings another reading of \u2018${rows[0].title}\u2019 changes the shortlist by up to ${rows[0].max} people, and ${rows.filter(x => x.max === 0).length} of ${rows.length} jobs change nothing under any alternative reading.`;
+  const impactText = HMTV.impactText(rows), noList = rows.filter(x => x.max === 0).length, noCost = rows.filter(x => x.max === 0 && x.anyEffect).length;
   const scRows = sc.map(x => x.feasible
     ? `<tr><th scope="row">${esc(x.name)}</th><td class="num">${x.release_cap_pct}%${x.policy_exception ? ' (policy exception)' : ''}</td><td class="num">${x.hires_per_month}${x.pace_assumed ? ' assumed' : ''}</td><td class="num">${x.move} / ${x.train} / ${x.hire}</td><td class="num">${x.shortfall}</td><td class="num">${x.backfill_unfilled}</td><td class="num">${usdc(x.cost_total)} / ${usdc(x.cost_with_backfill)}</td></tr>`
     : `<tr><th scope="row">${esc(x.name)}</th><td colspan="6"><strong>Not feasible:</strong> needs ${fmt(x.required_hires_per_month)} hires a month; the model allows ${fmt(x.allowed_max)}.</td></tr>`).join('');
-  const labBlock = (!cmp) ? `<p><strong>Nobody is on the shortlist at these settings</strong>, so no reading of a job title can change it.</p>` : `
+  const labBlock = (!cmp) ? `<p><strong>Nothing to compare.</strong> ${esc(HMTV.NO_SHORTLIST)}</p>` : `
       <p class="lead2">${esc(cmp.lead)}</p>
       <div class="shift"><div class="stay" style="flex:${cmp.stay} 1 0"></div>${cmp.leaving.length ? `<div class="leave" style="flex:${cmp.leaving.length} 1 0"></div>` : ''}${cmp.joining.length ? `<div class="join" style="flex:${cmp.joining.length} 1 0"></div>` : ''}</div>
       <ul class="legend keys"><li><i class="sw hire"></i>Stay on the list <b>${cmp.stay}</b></li>${cmp.leaving.length ? `<li><i class="sw empty"></i>Drop off <b>${cmp.leaving.length}</b></li>` : ''}${cmp.joining.length ? `<li><i class="sw out"></i>Join <b>${cmp.joining.length}</b></li>` : ''}</ul>
       <p class="readas"><span class="h">Job</span> ${esc(cmp.row.title)} <span class="h">Reviewed reading</span> ${esc(cmp.row.chosen_title)} <span class="h">Alternative</span> ${esc(cmp.alt.title)}</p>
-      <table class="cmp"><thead><tr><th>Metric</th><th class="num">Reviewed</th><th class="num">Alternative</th><th class="num">Change</th></tr></thead><tbody>${cmp.metrics.map(m => `<tr><th scope="row">${esc(m.label)}</th><td class="num">${esc(m.reviewed)}</td><td class="num${m.changed ? ' diff' : ''}">${esc(m.alternative)}</td><td class="num${m.changed ? ' diff' : ''}">${esc(m.change)}</td></tr>`).join('')}</tbody></table>
       <p class="verdict">${esc(cmp.sentence)}</p>
+      <table class="cmp"><thead><tr><th>Metric</th><th class="num">Reviewed</th><th class="num">Alternative</th><th class="num">Change</th></tr></thead><tbody>${cmp.metrics.map(m => `<tr><th scope="row">${esc(m.label)}</th><td class="num">${esc(m.reviewed)}</td><td class="num${m.changed ? ' diff' : ''}">${esc(m.alternative)}</td><td class="num${m.changed ? ' diff' : ''}">${esc(m.change)}</td></tr>`).join('')}</tbody></table>
       <h3>Which titles matter most (people whose plan changes under the worst alternative)</h3>
       ${shown.map(x => `<div class="hbar"><div>${esc(x.title)}</div><div class="track"><div class="fill" style="width:${x.max / maxv * 100}%"></div></div><div class="num">${x.max}</div></div>`).join('')}
-      <p class="small">${rows.filter(x => x.max === 0).length} of ${rows.length} jobs change nothing under any alternative reading, so a reviewer's time goes to the top rows.</p>`;
+      <p class="small">${noList} of ${rows.length} jobs have no shortlist changes under any alternative reading${noCost ? `; ${noCost} of those still change cost or replacements` : ''}.</p>`;
   const settingsNote = sample ? '' : `<div class="small">Settings: ${HMTS.KEYS.map(k => `${HMTS.NAMES[k]} ${S[k]}`).join(' \u00b7 ')}</div>`;
   root.innerHTML = `
   <div class="page">

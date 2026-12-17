@@ -49,7 +49,7 @@ What the run does, in order:
 - **Three scenarios.** *Balanced* (the bank's cap, hiring raised only as needed), *Lowest first-round estimate among tested caps* (cap searched 0–100% in 5-point steps; any cap other than the bank's is flagged as a policy exception), and *Lowest disruption* (nobody moves). Each is a full rerun. A scenario whose required hiring pace exceeds the 1,000 per month limit is shown as infeasible and never wins.
 - **Pricing scope.** Direct cost covers training and outside hiring for the advisor gap. The first-round estimate adds the cost of refilling jobs vacated by internal moves, priced as outside hires without a recruiting timetable. Seats left open after internal matching are reported separately from that cost.
 - **Reports.** *Sample PDF · bank defaults* is the checked-in PDF. *Print current plan* prints the page's live settings, selected job and alternative; it is disabled while inputs are invalid or the data check blocks.
-- **Checks.** `python3 tests/verify_model.py .` (model audit), `pytest`, and `node tests/browser/regression.js` (320/390/768/1440 px; needs `npm install` and Playwright's Chromium).
+- **Checks.** `python3 tests/verify_model.py .` (model audit), `pytest`, and `node tests/browser/regression.js` and `node tests/browser/followup_checks.cjs` (320/390/768/1440 px and the second-review cases; needs `npm install` and Playwright's Chromium).
 
 ## Seven habits that make it production grade
 

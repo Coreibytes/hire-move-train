@@ -52,6 +52,10 @@ ACTIONS = {
     "ambiguous-file": "Send one file per kind. Remove or rename the extra copy so only the intended one is in the drop.",
     "empty-file": "Resend the file with its header row and data rows; an empty file cannot be read.",
     "checklist-field-count": "Fix the row so it has exactly one value per header column (check for stray commas or unquoted text).",
+    "model-settings": "Correct bank_settings.json so every required setting is present and valid. These are needs of this model, not of TechWolf's specification.",
+    "model-link": "Add or correct the row in job_links_reviewed.csv so every job has a reviewed O*NET occupation code. This is a need of this model.",
+    "model-course-duration": "Write course_duration as a number of hours, for example 40 or 40h. This model sums these to count course hours.",
+    "model-columns": "Add the missing column to the file. This model reads it.",
     "model-required-file": "Add the missing file to the drop. This model reads it even where TechWolf's specification lists it as optional.",
 }
 # Files this model reads. TechWolf's published specification requires only the first three kinds; the rest are needs of this model.
@@ -76,6 +80,89 @@ def manifest(folder: str) -> dict:
         if m and m.group(1) in SPECS:
             found.setdefault(m.group(1), []).append(path)
     return {k: v[0] for k, v in found.items() if len(v) == 1}
+
+
+SETTING_KEYS = ("bank", "target_job_id", "licence_required", "licence_study_weeks", "cost_external_hire_usd", "cost_training_per_person_usd",
+                "cost_backfill_per_seat_usd", "near_depth", "ready_min", "release_cap_pct", "study_hours_per_week", "seats", "months")
+
+
+def _model_checks(folder, rows_by_kind, findings):
+    """Needs of this model, not of TechWolf's specification: the values it actually consumes must be usable before any table is built."""
+    def add(file, row, rule, message):
+        findings.append({"file": file, "row": row, "rule": rule, "message": message})
+    jobs = rows_by_kind.get("TechWolf_Job_Information")
+    job_ids = {r.get("job_id", "") for r in jobs[2]} if jobs else set()
+    # settings
+    sp = os.path.join(folder, "bank_settings.json")
+    if os.path.exists(sp) and os.path.getsize(sp) > 0:
+        try:
+            st = json.load(open(sp, encoding="utf-8"))
+        except ValueError as e:
+            st = None; add("bank_settings.json", None, "model-settings", f"not valid JSON ({e})")
+        if st is not None:
+            if not isinstance(st, dict):
+                add("bank_settings.json", None, "model-settings", "must be a JSON object")
+            else:
+                missing = [k for k in SETTING_KEYS if k not in st]
+                if missing:
+                    add("bank_settings.json", None, "model-settings", f"required settings missing: {missing}")
+                from . import decision
+                for msg in decision.validate({k: v for k, v in st.items() if k in decision.BOUNDS}, 99):
+                    add("bank_settings.json", None, "model-settings", msg)
+                lic = st.get("licence_required")
+                if "licence_required" in st and not (isinstance(lic, list) and all(isinstance(x, str) for x in lic)):
+                    add("bank_settings.json", None, "model-settings", "licence_required must be a list of licence names")
+                if jobs and st.get("target_job_id") is not None and st.get("target_job_id") not in job_ids:
+                    add("bank_settings.json", None, "model-settings", f"target_job_id {st.get('target_job_id')} is not a job in the jobs file")
+    # reviewed links: every job needs one, and the code must exist in O*NET
+    lp = os.path.join(folder, "job_links_reviewed.csv")
+    if os.path.exists(lp) and os.path.getsize(lp) > 0 and jobs:
+        with open(lp, encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f); cols = reader.fieldnames or []; lrows = list(reader)
+        need = [c for c in ("job_id", "onet_code") if c not in cols]
+        if need:
+            add("job_links_reviewed.csv", 1, "model-columns", f"columns missing: {need}")
+        else:
+            from . import onet
+            known = set(onet.occupations())
+            by = {}
+            for i, r in enumerate(lrows, start=2):
+                by[r["job_id"]] = r
+                if (r["onet_code"] or "").strip() and r["onet_code"] not in known:
+                    add("job_links_reviewed.csv", i, "model-link", f"{r['job_id']}: onet_code {r['onet_code']} is not an O*NET occupation")
+            for j in sorted(job_ids):
+                if j not in by:
+                    add("job_links_reviewed.csv", None, "model-link", f"{j} has no reviewed link")
+                elif not (by[j]["onet_code"] or "").strip():
+                    add("job_links_reviewed.csv", None, "model-link", f"{j} has a blank onet_code")
+    # course hours are summed
+    ci = rows_by_kind.get("TechWolf_Course_Information")
+    if ci and "course_duration" in ci[1]:
+        for i, r in enumerate(ci[2], start=2):
+            v = (r.get("course_duration") or "").strip()
+            try:
+                ok = float(v.rstrip("h")) >= 0
+            except ValueError:
+                ok = False
+            if not ok:
+                add(ci[0], i, "model-course-duration", f"course_duration {v!r} is not a number of hours")
+    elif ci:
+        add(ci[0], 1, "model-columns", "column course_duration is missing")
+    # tags and requisition dates
+    for fn, cols in (("course_activity_tags.csv", ("course_id", "dwa_id")), ("bank_requisition_dates.csv", ("requisition_id", "job_id", "opened", "filled"))):
+        fp = os.path.join(folder, fn)
+        if os.path.exists(fp) and os.path.getsize(fp) > 0:
+            with open(fp, encoding="utf-8", newline="") as f:
+                rd = csv.DictReader(f); got = rd.fieldnames or []; rr = list(rd)
+            miss = [c for c in cols if c not in got]
+            if miss:
+                add(fn, 1, "model-columns", f"columns missing: {miss}")
+            elif fn.startswith("bank_req"):
+                for i, r in enumerate(rr, start=2):
+                    for c in ("opened", "filled"):
+                        v = (r[c] or "").strip()
+                        if (c == "opened" or v) and _parse_date(v) is None:
+                            add(fn, i, "model-columns", f"{c} {v!r} is not YYYY-MM-DD")
 
 
 def check_delivery(folder: str) -> dict:
@@ -174,6 +261,7 @@ def check_delivery(folder: str) -> dict:
                 if k in pairs:
                     findings.append({"file": name, "row": i, "rule": "checklist-4", "message": f"second record for employee {k[0]} and job {k[1]} (first at row {pairs[k]})"})
                 pairs.setdefault(k, i)
+    _model_checks(folder, rows_by_kind, findings)
     for f in findings:
         f["action"] = ACTIONS.get(f["rule"], "Correct the value and resend the file.")
     return {"passed": not findings, "findings": findings, "files": files, "assumptions": ASSUMPTIONS, "manifest": manifest(folder) if not findings else {}}

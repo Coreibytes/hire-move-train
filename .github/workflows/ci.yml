@@ -17,3 +17,4 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser/regression.js
+      - run: node tests/browser/followup_checks.cjs

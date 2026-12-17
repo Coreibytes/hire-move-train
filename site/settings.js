@@ -36,7 +36,9 @@
       if (!li) errors.push(`job: ${job} is not a job in this bank`);
       else if (alt !== null && !li.alternatives.some(a => a.code === alt)) errors.push(`alt: ${alt} is not an alternative reading of ${li.title}`);
     }
-    return { settings: S, job: errors.length ? null : job, alt: errors.length ? null : alt, errors };
+    // A query with any refused value is refused as a unit: the page shows the bank's figures, never a mix of the good and the bad.
+    if (errors.length) return { settings: defaults(data), job: null, alt: null, errors };
+    return { settings: S, job, alt, errors };
   }
   function toQuery(data, S, job, alt) {
     const p = new URLSearchParams(); for (const k of KEYS) p.set(k, String(S[k]));

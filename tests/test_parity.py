@@ -7,7 +7,8 @@ from hmt import context, decision, onet
 SETTINGS = [{}, {"near_depth": 6, "ready_min": 9}, {"release_cap_pct": 40, "seats": 80}, {"months": 12, "hires_per_month": 3, "licence_study_weeks": 30},
             {"study_hours_per_week": 2, "seats": 200}, {"release_cap_pct": 0}, {"ready_min": 0}, {"hires_per_month": 3.06}, {"release_cap_pct": 100, "near_depth": 20, "cost_backfill_per_seat_usd": 0},
             {"study_hours_per_week": 5}, {"study_hours_per_week": 8}, {"study_hours_per_week": 20}, {"study_hours_per_week": 60}, {"study_hours_per_week": 80},
-            {"seats": 5000, "months": 1}, {"seats": 1, "release_cap_pct": 100}, {"release_cap_pct": 65}, {"release_cap_pct": 90}, {"release_cap_pct": 95}, {"near_depth": 8}]
+            {"seats": 5000, "months": 1}, {"seats": 1, "release_cap_pct": 100}, {"release_cap_pct": 65}, {"release_cap_pct": 90}, {"release_cap_pct": 95}, {"near_depth": 8},
+            {"seats": 80, "cost_training_per_person_usd": 9040}, {"seats": 11, "months": 5}]
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")

@@ -11,12 +11,15 @@
   const S = Object.assign({}, parsed.settings);
   const state = { source: 'clean', job: parsed.job, alt: parsed.alt, pending: false, invalid: false };
   const draft = {};
+  // The findings of whichever delivery is active, or null when it passed. The received delivery failing blocks everything, on load and after reset.
+  const activeFindings = () => state.source === 'broken' ? data.door_check.broken.findings : (data.door_check.good.passed ? null : data.door_check.good.findings);
   let view = null;
   const liveImpact = () => view.impact;
 
   const clean = (t) => String(t).replace(/\s+/g, ' ');
   $('footer').innerHTML = `${esc(data.label)} Built by <a href="https://www.linkedin.com/in/habibferdous" target="_blank" rel="noopener">Habib Ferdous</a>. O*NET data: ${esc(data.sources.onet)}, used under the <a href="https://www.onetcenter.org/license_db.html">CC BY 4.0 license</a>; O*NET® is a trademark of the U.S. Department of Labor, Employment and Training Administration. JobBERT-v2 is TechWolf's open model (MIT). BLS figures: Occupational Outlook Handbook, retrieved 2026-12-14. Every number on this page comes from the run in <span class="mono">decide.js</span>, which mirrors <span class="mono">hmt/decision.py</span>; a test checks they agree, and a second test re-derives the answer from the raw files.`;
-  if (parsed.errors.length) { $('errors').innerHTML = `<strong>This link had settings the model refuses, so the bank's figures are showing.</strong> ${parsed.errors.map(esc).join('; ')}.`; $('errors').style.display = 'block'; $('assump').open = true; }
+  // A link with any refused value is refused as a unit: the bank's figures show, with this warning, until the person edits or resets.
+  let linkWarning = parsed.errors.length ? `<strong>This link had settings the model refuses, so none of its settings were used and the bank's figures are showing.</strong> ${parsed.errors.map(esc).join('; ')}.` : '';
 
   // ---------- assumptions (draft text stays separate from the last valid settings) ----------
   const FIELDS = [
@@ -37,25 +40,27 @@
       const v = HMTS.parseNumber(txt), e = HMTS.fieldError(data, k, v);
       i.classList.toggle('bad', !!e); if (e) { i.setAttribute('aria-invalid', 'true'); errs.push(e); } else { i.removeAttribute('aria-invalid'); next[k] = v; }
     }
-    $('errors').innerHTML = errs.length ? `<strong>The page is keeping the last valid answer.</strong> ${errs.map(esc).join('; ')}.` : '';
-    $('errors').style.display = errs.length ? 'block' : 'none';
+    $('errors').innerHTML = errs.length ? `<strong>The page is keeping the last valid answer.</strong> ${errs.map(esc).join('; ')}.` : linkWarning;
+    $('errors').style.display = errs.length || linkWarning ? 'block' : 'none';
+    if (linkWarning && !errs.length) $('assump').open = true;
     state.invalid = errs.length > 0;
     if (errs.length) { $('assump').open = true; invalidate(); return false; }
     Object.assign(S, next);
     return true;
   }
-  $('fields').addEventListener('input', (e) => { const k = e.target.dataset.k; if (!k) return; draft[k] = e.target.value; if (commitDrafts(k)) { for (const key of KEYS) delete draft[key]; render(); } });
-  $('reset-btn').onclick = () => { Object.assign(S, HMTS.defaults(data)); state.job = null; state.alt = null; state.source = 'clean'; state.invalid = false; syncInputs(); $('errors').style.display = 'none'; render(); };
+  $('fields').addEventListener('input', (e) => { const k = e.target.dataset.k; if (!k) return; draft[k] = e.target.value; if (commitDrafts(k)) { linkWarning = ''; $('errors').style.display = 'none'; for (const key of KEYS) delete draft[key]; render(); } });
+  $('reset-btn').onclick = () => { Object.assign(S, HMTS.defaults(data)); state.job = null; state.alt = null; state.source = 'clean'; state.invalid = false; linkWarning = ''; syncInputs(); $('errors').style.display = 'none'; render(); };
 
   // ---------- exports ----------
   function exportState() {
     const sample = $('sample-pdf'); const live = $('print-live');
-    const blocked = state.source === 'broken', off = blocked || state.pending || state.invalid;
+    const blocked = activeFindings() !== null, off = blocked || state.pending || state.invalid;
     sample.hidden = false; // the sample PDF is a fixed file and does not depend on the page state
     live.setAttribute('aria-disabled', off ? 'true' : 'false'); live.classList.toggle('disabled', off);
     live.tabIndex = off ? -1 : 0;
     live.href = off ? '#' : 'report.html?' + HMTS.toQuery(data, S, state.job, state.alt);
-    $('print-note').textContent = blocked ? 'Current-plan output is off while the delivery is rejected.' : state.invalid ? 'Fix the highlighted assumption to print the current plan.' : state.pending ? 'Updating\u2026' : (HMTS.isDefault(data, S) ? 'Same numbers as the sample PDF.' : 'Prints the settings you see now; the sample PDF always shows the bank\'s figures.');
+    const sameAsSample = !off && HMTV.isSample(data, S, state.job, state.alt);
+    $('print-note').textContent = blocked ? 'Current-plan output is off while the delivery is rejected.' : state.invalid ? 'Fix the highlighted assumption to print the current plan.' : state.pending ? 'Updating\u2026' : (sameAsSample ? 'Same numbers as the sample PDF.' : 'Prints the settings and title comparison you see now; the sample PDF always shows the bank\'s figures and its default comparison.');
   }
   $('print-live').addEventListener('click', (e) => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
 
@@ -68,19 +73,20 @@
     $('hero').innerHTML = `${changed ? '<div class="changed" role="status">These are changed settings, not the bank\'s figures. <button class="secondary" id="back-default">Back to the bank\'s figures</button></div>' : ''}
       <div class="need">${esc(data.bank.replace(' (invented)', ''))} needs <b>${seats}</b> more ${esc(data.target.title)}s in <b>${S.months}</b> months.</div>
       <div class="covered"><span class="big">${covered} of ${seats}</span> advisor seats covered \u00b7 <span class="open">${a.shortfall} open</span></div>
+      <div class="actions"><a class="btn" href="#lab-section">Test a job title</a> <a class="btn secondary" href="#compare-section">See the three options</a></div>
       <h2 class="answer">${esc(r.sentence)}.</h2>
       <div class="rowlabel">The plan</div>
       ${seatBar({ move: a.move, train: a.train, hire: a.hire, empty: a.shortfall }, seats)}
       <div class="rowlabel">If nothing changes (the bank's past hiring pace of ${dn.pace_history} a month)</div>
       ${seatBar({ hire: Math.min(seats, dn.hires_at_past_pace), empty: dn.gap }, seats, { small: true })}
-      ${dn.pace_assumed ? `<div class="small assumed" style="margin-top:6px">Plan uses an assumed planned rate of ${dn.pace_per_month} hires a month: ${dn.hires_by_deadline} hires by the deadline.</div>` : ''}
+      ${dn.pace_assumed ? `<div class="small assumed" style="margin-top:6px">Capacity for ${dn.hires_by_deadline} hires over ${S.months} months (an assumed ${dn.pace_per_month} a month). This plan needs ${a.hire}.</div>` : ''}
       <div class="kpis">
         <div class="kpi"><div class="label">Direct cost</div><div class="big">${usdc(c.total)}</div><div class="sub">for ${c.filled_seats} filled seats (${usd(c.per_filled_seat)} each). Hiring those ${c.filled_seats} outside: ${usdc(c.same_outcome_all_hire)}.</div></div>
         <div class="kpi"><div class="label">Time</div><div class="big">${r.time.longest_training_weeks} wk</div><div class="sub">longest training path; the deadline is ${r.time.weeks_available} weeks away.</div></div>
         <div class="kpi"><div class="label">Left behind</div><div class="big">${bs.vacated} seats</div><div class="sub">${bs.vacated ? `${bs.allocated} refilled from nearby jobs, ${bs.unfilled} stay empty. Direct plus first-round estimate: ${usdc(c.total_with_backfill)}.` : 'Nobody moves, so no seat is vacated.'}</div></div>
         <div class="kpi"><div class="label">People decide</div><div class="big">${people}</div><div class="sub">${people ? `each must want the move; ${jobsLose} job types lose people.` : 'nobody is on a list under these settings.'}</div></div>
       </div>
-      <div class="actions"><a class="btn secondary" href="#compare-section">See the three options</a> <a class="btn" href="#lab-section">Test a job title</a></div>`;
+`;
   }
   $('hero').addEventListener('click', (e) => { if (e.target.id === 'back-default') $('reset-btn').click(); });
 
@@ -106,7 +112,7 @@
   $('scenarios').addEventListener('click', (e) => {
     const b = e.target.closest('button.try'); if (!b) return;
     S.release_cap_pct = parseFloat(b.dataset.cap); S.hires_per_month = parseFloat(b.dataset.pace);
-    syncInputs(); state.invalid = false; $('errors').style.display = 'none'; render();
+    syncInputs(); state.invalid = false; linkWarning = ''; $('errors').style.display = 'none'; render();
     $('hero-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
@@ -114,10 +120,8 @@
   function renderLab() {
     const { rows, base } = view.impact, r = base;
     const cmp = view.compare;
-    const top = rows.filter(x => x.max > 0).slice(0, 8), maxv = Math.max(1, top[0] ? top[0].max : 1), none = rows.filter(x => x.max === 0).length;
-    if (r.plan.move.length + r.plan.train.length === 0) {
-      $('lab').innerHTML = `<p><strong>Nobody is on the shortlist at these settings</strong> (for example a 0% release cap), so no reading of a job title can add or remove anyone. Raise the cap or press "Back to the bank's figures" to run the experiment.</p>`; return;
-    }
+    const top = rows.filter(x => x.max > 0).slice(0, 8), maxv = Math.max(1, top[0] ? top[0].max : 1), none = rows.filter(x => x.max === 0).length, noneCost = rows.filter(x => x.max === 0 && x.anyEffect).length;
+    if (!view.visible || !cmp) { $('lab').innerHTML = `<p><strong>Nothing to compare.</strong> ${esc(HMTV.NO_SHORTLIST)}</p>`; return; }
     const row = view.rows.find(x => x.job_id === view.selected.job), altCode = view.selected.alt, sug = data.link_suggestions.find(s => s.job_id === row.job_id);
     const firstGuess = sug ? sug.jobbert_top[0] : null;
     const job = data.jobs[row.job_id];
@@ -130,19 +134,21 @@
     const question = row.job_id === 'J003' ? 'Do personal bankers recommend investments themselves or refer customers to an advisor?' : `Does the description for ${esc(row.title)} read like ${esc(row.chosen_title)} or like ${esc(cmp.alt.title)}?`;
     $('lab').innerHTML = `
       <div class="controls">
-        <div><label for="lab-job">Job title</label><select id="lab-job">${rows.map(x => `<option value="${x.job_id}"${x.job_id === row.job_id ? ' selected' : ''}>${esc(x.title)} (${x.headcount} people${x.max ? `, up to ${x.max} change` : ', no change'})</option>`).join('')}</select></div>
-        <div><label for="lab-alt">Read it as</label><select id="lab-alt">${row.alts.map((a, i) => `<option value="${a.code}"${a.code === altCode ? ' selected' : ''}>${esc(a.title)} (${a.moved} change)${i === 0 && a.moved > 0 ? ' \u00b7 largest change' : ''}</option>`).join('')}</select></div>
+        <div><label for="lab-job">Job title</label><select id="lab-job">${rows.map(x => `<option value="${x.job_id}"${x.job_id === row.job_id ? ' selected' : ''}>${esc(x.title)}${x.max === 0 && x.anyEffect ? ' \u00b7 cost only' : ''}</option>`).join('')}</select>
+          <div class="small selhint" id="job-hint">${row.headcount} people \u00b7 ${row.max ? `up to ${row.max} shortlist changes` : row.anyEffect ? 'no shortlist changes, some cost or replacement effects' : 'no shortlist changes'}</div></div>
+        <div><label for="lab-alt">Read it as</label><select id="lab-alt">${row.alts.map((a, i) => `<option value="${a.code}"${a.code === altCode ? ' selected' : ''}>${esc(a.title)}${i === 0 && a.moved > 0 ? ' \u00b7 largest' : ''}</option>`).join('')}</select>
+          <div class="small selhint" id="alt-hint">${cmp.alt.moved ? `${cmp.alt.moved} shortlist changes` : cmp.alt.costOnly ? 'no shortlist changes, cost differs' : cmp.alt.redirectOnly ? 'no shortlist changes, replacements redirected' : cmp.alt.effect ? 'no shortlist changes, other effects' : 'no shortlist changes'}</div></div>
       </div>
       <div class="lead2" id="lab-lead">${esc(cmp.lead)}</div>
       <div class="shift" role="img" aria-label="${cmp.stay} stay, ${cmp.leaving.length} leave, ${cmp.joining.length} join">${seg('stay', cmp.stay)}${seg('leave', cmp.leaving.length)}${seg('join', cmp.joining.length)}</div>
       <div class="legend"><span><i class="sw hire"></i>Stay on the list ${cmp.stay}</span>${cmp.leaving.length ? `<span><i class="sw empty"></i>Drop off ${cmp.leaving.length}</span>` : ''}${cmp.joining.length ? `<span><i class="sw out"></i>Join ${cmp.joining.length}</span>` : ''}</div>
       <p class="readas"><span class="h">Reviewed reading</span> ${esc(row.chosen_title)} <span class="h">Alternative</span> ${esc(cmp.alt.title)}</p>
-      <div class="tw" tabindex="0" role="region" aria-label="Reviewed and alternative compared"><table class="cmp"><thead><tr><th scope="col">Metric</th><th scope="col" class="num">Reviewed</th><th scope="col" class="num">Alternative</th><th scope="col" class="num">Change</th></tr></thead><tbody>${metricRows}</tbody></table></div>
       <p class="verdict" id="lab-verdict">${esc(cmp.sentence)}</p>
+      <div class="tw" tabindex="0" role="region" aria-label="Reviewed and alternative compared"><table class="cmp"><thead><tr><th scope="col">Metric</th><th scope="col" class="num">Reviewed</th><th scope="col" class="num">Alternative</th><th scope="col" class="num">Change</th></tr></thead><tbody>${metricRows}</tbody></table></div>
       <div class="review"><div class="h">Review question</div><p><strong>${question}</strong></p>${jd ? `<blockquote>${jd}</blockquote>` : ''}<p class="small">Reviewer's reason for the current link: ${esc(job.link_note)}${firstGuess ? ` The model's first suggestion for this title was ${esc(firstGuess.title)}; it scores titles only, a reviewer reads the description.` : ''}</p></div>
       <h3>Which titles matter most</h3>
       <div role="list">${top.map((x, i) => `<button type="button" role="listitem" class="hbar${x.job_id === row.job_id ? ' sel' : ''}" data-job="${x.job_id}" aria-pressed="${x.job_id === row.job_id}"><span>${esc(x.title)}${i === 0 ? ' <em>largest change</em>' : ''}</span><span class="track"><span class="fill" style="width:${x.max / maxv * 100}%"></span></span><span class="num">${x.max}</span></button>`).join('')}</div>
-      <p class="small">${none} of ${rows.length} jobs change nothing under any alternative reading, so a reviewer's time goes to the top rows. The bars count people whose plan changes under the worst alternative.</p>
+      <p class="small">${none} of ${rows.length} jobs have no shortlist changes under any alternative reading${noneCost ? `; ${noneCost} of those still change cost or replacements and are marked "cost only"` : ''}. The bars count shortlist changes under the worst alternative reading.</p>
       <details><summary>Who leaves (${cmp.leaving.length}) and who joins (${cmp.joining.length})</summary><h3>Drop off the list</h3>${tbl(cmp.leaving, P0, 'Nobody.')}<h3>Join the list</h3>${tbl(cmp.joining, P1, 'Nobody.')}</details>`;
   }
   function announce(msg) { const el = $('live'); el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 30); }
@@ -158,16 +164,16 @@
   // ---------- data check ----------
   function findingCards(f) { return `<ol class="fcards">${f.map((x, i) => `<li class="fcard"${i === 0 ? ' id="first-finding" tabindex="-1"' : ''}><div><span class="k">File</span> <span class="mono">${esc(x.file)}</span></div><div><span class="k">Row</span> ${x.row === null ? 'whole file' : x.row}</div><div><span class="k">Rule</span> <span class="mono">${esc(x.rule)}</span></div><div class="bad"><span class="k">What is wrong</span> ${esc(x.message)}</div><div><span class="k">Corrective action</span> ${esc(x.action)}</div></li>`).join('')}</ol>`; }
   function renderCheck() {
-    const dc = data.door_check, broken = state.source === 'broken';
-    const toggle = `<div class="seg2" role="group" aria-label="Which delivery"><button data-src="clean" aria-pressed="${!broken}" class="${broken ? '' : 'on'}">Clean delivery</button><button data-src="broken" aria-pressed="${broken}" class="${broken ? 'on' : ''}">Delivery with ${dc.broken.findings.length} planted mistakes</button></div>`;
+    const dc = data.door_check, broken = state.source === 'broken', found = activeFindings();
+    const toggle = `<div class="seg2" role="group" aria-label="Which delivery"><button data-src="clean" aria-pressed="${!broken}" class="${broken ? '' : 'on'}">${dc.good.passed ? 'Clean delivery' : 'Delivery as received'}</button><button data-src="broken" aria-pressed="${broken}" class="${broken ? 'on' : ''}">Delivery with ${dc.broken.findings.length} planted mistakes</button></div>`;
     let body;
-    if (!broken) {
+    if (!found) {
       const files = Object.values(dc.good.files), rowsN = files.reduce((a, f) => a + f.rows, 0);
       body = `<div class="pass"><b>${dc.good.passed ? 'Passed.' : 'Failed.'}</b> ${files.length} files, ${fmt(rowsN)} rows, ${dc.good.findings.length} findings. ${dc.good.passed ? 'The run may start.' : 'The run is blocked.'}</div>
         <details><summary>The ${files.length} files checked</summary><div class="tw" tabindex="0" role="region" aria-label="Files checked"><table><tr><th>File</th><th class="num">Rows</th><th>Result</th></tr>${files.map(f => `<tr><td class="mono">${esc(f.file)}</td><td class="num">${f.rows}</td><td class="ok">passed</td></tr>`).join('')}</table></div></details>
         <p class="small">Assumptions where the specification is silent: ${dc.good.assumptions.map(esc).join(' ')}</p>`;
     } else {
-      const f = dc.broken.findings, nfiles = new Set(f.map(x => x.file)).size;
+      const f = found, nfiles = new Set(f.map(x => x.file)).size;
       body = `<div class="block" role="alert"><b>Rejected.</b> ${f.length} findings in ${nfiles} files. Nothing downstream ran: no shortlist, no cost, no scenarios. The answer is withheld until the delivery is fixed and resent.</div>
         <div class="tw wide" tabindex="0" role="region" aria-label="Findings"><table><tr><th>File</th><th class="num">Row</th><th>Rule</th><th>What is wrong</th><th>Corrective action</th></tr>${f.map(x => `<tr><td class="mono">${esc(x.file)}</td><td class="num">${x.row === null ? '\u2013' : x.row}</td><td class="mono">${esc(x.rule)}</td><td class="bad">${esc(x.message)}</td><td>${esc(x.action)}</td></tr>`).join('')}</table></div>
         <div class="narrow">${findingCards(f)}</div>`;
@@ -279,7 +285,7 @@
   }
 
   // ---------- control ----------
-  const impactText = () => { const rows = view.impact.rows, top = rows[0]; if (!top || top.max === 0) return 'At these settings no alternative reading of any job title changes the shortlist.'; return `At these settings another reading of \u2018${top.title}\u2019 changes the shortlist by up to ${top.max} people, and ${rows.filter(x => x.max === 0).length} of ${rows.length} jobs change nothing under any alternative reading.`; };
+  const impactText = () => HMTV.impactText(view.impact.rows);
   function setBlocked(on, n) {
     $('blocked-bar').style.display = on ? 'block' : 'none';
     if (on) $('blocked-text').textContent = `Data check failed: ${n} findings. No answer was produced.`;
@@ -298,11 +304,12 @@
   function render(focusId) {
     token++; const my = token; clearTimeout(timer);
     renderCheck();
-    if (state.source === 'broken') {
+    const found = activeFindings();
+    if (found) {
       state.pending = false; view = null;
-      setBlocked(true, data.door_check.broken.findings.length);
+      setBlocked(true, found.length);
       for (const id of ['scenarios', 'lab', 'who', 'adoption', 'nerds']) $(id).innerHTML = '';
-      $('hero').innerHTML = `<div class="block" role="alert" style="margin:0"><b>No answer.</b> The delivery failed the data check, so nothing was calculated: no shortlist, no cost, no scenarios, no report for the current plan. Fix the ${data.door_check.broken.findings.length} findings below and resend.</div>`;
+      $('hero').innerHTML = `<div class="block" role="alert" style="margin:0"><b>No answer.</b> The delivery failed the data check, so nothing was calculated: no shortlist, no cost, no scenarios, no report for the current plan. Fix the ${found.length} finding${found.length === 1 ? '' : 's'} below and resend.</div>`;
       exportState(); focusAfter(focusId); return;
     }
     setBlocked(false);

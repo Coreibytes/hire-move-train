@@ -232,7 +232,7 @@
     const r = decide(data, o);
     if (r.answer.shortfall === 0) return r;
     const months = Math.trunc(r.settings.months); const need = r.answer.hire + r.answer.shortfall;
-    let pace = Math.ceil(need / months * 100) / 100;
+    let pace = Math.floor((100 * need + months - 1) / months) / 100; // exact integer ceiling: 11 hires in 5 months is 2.20
     if (pace > MAX_PACE) return { infeasible: { required_hires_per_month: pace, allowed_max: MAX_PACE, remaining_gap: decide(data, Object.assign({}, o, { hires_per_month: MAX_PACE })).answer.shortfall, settings: r.settings } };
     const o2 = Object.assign({}, o, { hires_per_month: pace });
     let r2 = decide(data, o2);
