@@ -52,7 +52,7 @@
     const sample = $('sample-pdf'); const live = $('print-live');
     const blocked = state.source === 'broken', off = blocked || state.pending || state.invalid;
     sample.hidden = false; // the sample PDF is a fixed file and does not depend on the page state
-    live.toggleAttribute('aria-disabled', off); live.classList.toggle('disabled', off);
+    live.setAttribute('aria-disabled', off ? 'true' : 'false'); live.classList.toggle('disabled', off);
     live.tabIndex = off ? -1 : 0;
     live.href = off ? '#' : 'report.html?' + HMTS.toQuery(data, S, state.job, state.alt);
     $('print-note').textContent = blocked ? 'Current-plan output is off while the delivery is rejected.' : state.invalid ? 'Fix the highlighted assumption to print the current plan.' : state.pending ? 'Updating\u2026' : (HMTS.isDefault(data, S) ? 'Same numbers as the sample PDF.' : 'Prints the settings you see now; the sample PDF always shows the bank\'s figures.');

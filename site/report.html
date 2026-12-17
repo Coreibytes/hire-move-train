@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css">
 <style>
- body { background:#fff; } .rpt { max-width: 8.6in; margin: 0 auto; zoom: .82; padding: 0 10px; }
+ body { background:#fff; } .rpt { max-width: 8.6in; margin: 0 auto; padding: 0 10px; }
  .rpt h1 { font-size: 26px; color: var(--navy); margin: 14px 0 2px; }
  .rpt .stamp { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
  .rpt .kind { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); color: var(--navy); margin-bottom: 8px; }
@@ -17,7 +17,8 @@
  .rpt ul.plain { margin: 4px 0; padding-left: 18px; }
  .rpt .errbox { margin: 40px auto; max-width: 560px; }
  @page { size: Letter; margin: .55in .5in; }
- @media print { * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .banner { display: none; } }
+ @media screen and (max-width: 800px) { .rpt table { display: block; overflow-x: auto; } .rpt .kpis { grid-template-columns: 1fr 1fr; } .rpt .hbar { grid-template-columns: 100px 1fr 40px; } }
+ @media print { .rpt { zoom: .82; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .banner { display: none; } }
 </style></head>
 <body><div class="rpt" id="rpt"><p>Loading…</p></div>
 <script src="decide.js"></script><script src="settings.js"></script><script src="view.js"></script><script src="charts.js"></script>
