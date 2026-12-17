@@ -3,13 +3,21 @@ person has shown, how near each person is to the target seat, and the market fac
 """
 from __future__ import annotations
 import csv, glob, json, os, collections, datetime as dt
-from . import onet, link
+from . import onet, link, door_check
 
 HERE = os.path.dirname(os.path.dirname(__file__))
 
 
 def _read(folder, prefix):
-    path = glob.glob(os.path.join(folder, prefix + "*.csv"))[0]
+    kind = prefix.rstrip("_")
+    if kind.startswith("TechWolf_"):
+        path = door_check.manifest(folder).get(kind)
+        if path is None:
+            raise FileNotFoundError(f"{kind}: no single file in {folder}; run the door check first")
+    else:
+        path = os.path.join(folder, prefix + ".csv") if os.path.exists(os.path.join(folder, prefix + ".csv")) else (glob.glob(os.path.join(folder, prefix + "*.csv")) or [None])[0]
+        if path is None:
+            raise FileNotFoundError(f"{prefix}: missing in {folder}")
     with open(path, encoding="utf-8", newline="") as f:
         return os.path.basename(path), list(csv.DictReader(f))
 

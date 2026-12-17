@@ -10,6 +10,13 @@ jobs:
     environment: {name: github-pages, url: "${{ steps.deployment.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install numpy pytest
+      - name: Validate the delivery and the model before publishing
+        run: |
+          python -m hmt.door_check data/sample_bank
+          pytest -q tests/test_decision.py tests/test_audit.py tests/test_pipeline.py
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
       - id: deployment

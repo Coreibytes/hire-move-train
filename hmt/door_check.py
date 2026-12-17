@@ -49,7 +49,15 @@ ACTIONS = {
     "spec-either": "Provide one of the two fields for this row.",
     "spec-foreign-key": "Add the referenced record to its file, or correct the id so it points to an existing one.",
     "assumption-date": "Resend the date as YYYY-MM-DD.",
+    "ambiguous-file": "Send one file per kind. Remove or rename the extra copy so only the intended one is in the drop.",
+    "empty-file": "Resend the file with its header row and data rows; an empty file cannot be read.",
+    "checklist-field-count": "Fix the row so it has exactly one value per header column (check for stray commas or unquoted text).",
+    "model-required-file": "Add the missing file to the drop. This model reads it even where TechWolf's specification lists it as optional.",
 }
+# Files this model reads. TechWolf's published specification requires only the first three kinds; the rest are needs of this model.
+VENDOR_REQUIRED = ("TechWolf_Job_Information", "TechWolf_Employee_Information", "TechWolf_Course_Information")
+MODEL_KINDS = ("TechWolf_Job_Information", "TechWolf_Employee_Information", "TechWolf_Internal_Work_History", "TechWolf_Course_Information", "TechWolf_Learning_History", "TechWolf_Certification")
+MODEL_FILES = ("bank_settings.json", "bank_requisition_dates.csv", "course_activity_tags.csv", "job_links_reviewed.csv")
 NAME_RE = re.compile(r"^(TechWolf_[A-Za-z_]+?)_(\d{8}_\d{6})\.csv$")
 
 
@@ -60,10 +68,21 @@ def _parse_date(s):
         return None
 
 
+def manifest(folder: str) -> dict:
+    """kind -> path for every kind that has exactly one well-named file. The one list both the checker and the loader use."""
+    found = {}
+    for path in sorted(glob.glob(os.path.join(folder, "TechWolf_*.csv"))):
+        m = NAME_RE.match(os.path.basename(path))
+        if m and m.group(1) in SPECS:
+            found.setdefault(m.group(1), []).append(path)
+    return {k: v[0] for k, v in found.items() if len(v) == 1}
+
+
 def check_delivery(folder: str) -> dict:
     """Returns {"passed": bool, "findings": [...], "files": {...}}. Findings carry file, row and rule."""
     findings, files = [], {}
     rows_by_kind = {}
+    by_kind = {}
     for path in sorted(glob.glob(os.path.join(folder, "TechWolf_*.csv"))):
         name = os.path.basename(path)
         m = NAME_RE.match(name)
@@ -72,16 +91,38 @@ def check_delivery(folder: str) -> dict:
         kind = m.group(1)
         if kind not in SPECS:
             findings.append({"file": name, "row": None, "rule": "name", "message": f"unknown file kind {kind}"}); continue
+        by_kind.setdefault(kind, []).append(path)
+    for kind, paths in by_kind.items():
+        if len(paths) > 1:
+            findings.append({"file": ", ".join(os.path.basename(x) for x in paths), "row": None, "rule": "ambiguous-file", "message": f"{len(paths)} files for {kind}; the run cannot tell which is meant"}); continue
+        path = paths[0]; name = os.path.basename(path)
         with open(path, encoding="utf-8", newline="") as f:
             reader = csv.reader(f)
-            header = next(reader)
-            rows = [dict(zip(header, r)) for r in reader]
+            header = next(reader, None)
+            if header is None:
+                findings.append({"file": name, "row": None, "rule": "empty-file", "message": "file is empty (no header row)"}); continue
+            raw = list(reader)
+        rows = []
+        for i, r in enumerate(raw, start=2):
+            if len(r) != len(header):
+                findings.append({"file": name, "row": i, "rule": "checklist-field-count", "message": f"{len(r)} values for {len(header)} header columns"})
+            rows.append(dict(zip(header, r)))
+        if not rows:
+            findings.append({"file": name, "row": None, "rule": "empty-file", "message": "file has a header but no data rows"})
         files[kind] = {"file": name, "rows": len(rows)}
         rows_by_kind[kind] = (name, header, rows)
+    for fn in MODEL_FILES:
+        if not os.path.exists(os.path.join(folder, fn)):
+            findings.append({"file": fn, "row": None, "rule": "model-required-file", "message": "required by this model, not by TechWolf's specification"})
+        elif os.path.getsize(os.path.join(folder, fn)) == 0:
+            findings.append({"file": fn, "row": None, "rule": "empty-file", "message": "file is empty"})
     for kind, spec in SPECS.items():
         if kind not in rows_by_kind:
-            if kind in ("TechWolf_Job_Information", "TechWolf_Employee_Information", "TechWolf_Course_Information"):
-                findings.append({"file": kind, "row": None, "rule": "required-file", "message": "required file missing"})
+            if kind not in by_kind:
+                if kind in VENDOR_REQUIRED:
+                    findings.append({"file": kind, "row": None, "rule": "required-file", "message": "required file missing (required by TechWolf's specification)"})
+                elif kind in MODEL_KINDS:
+                    findings.append({"file": kind, "row": None, "rule": "model-required-file", "message": "required by this model, not by TechWolf's specification"})
             continue
         name, header, rows = rows_by_kind[kind]
         if len(set(header)) != len(header):
@@ -135,7 +176,7 @@ def check_delivery(folder: str) -> dict:
                 pairs.setdefault(k, i)
     for f in findings:
         f["action"] = ACTIONS.get(f["rule"], "Correct the value and resend the file.")
-    return {"passed": not findings, "findings": findings, "files": files, "assumptions": ASSUMPTIONS}
+    return {"passed": not findings, "findings": findings, "files": files, "assumptions": ASSUMPTIONS, "manifest": manifest(folder) if not findings else {}}
 
 
 if __name__ == "__main__":

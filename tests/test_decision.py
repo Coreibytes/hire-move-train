@@ -147,7 +147,7 @@ def test_cost_compares_equal_outcomes():
 # P1: scenarios
 def test_scenarios_all_fill_the_seats_and_keep_the_current_row():
     sc = decision.scenarios(CTX)
-    assert [s["name"] for s in sc] == ["Current settings", "Balanced", "Lowest total cost", "Lowest disruption"]
+    assert [s["name"] for s in sc] == ["Current settings", "Balanced", "Lowest first-round estimate", "Lowest disruption"]
     assert sc[0]["shortfall"] == 33
     for s in sc[1:]:
         assert s["shortfall"] == 0 and s["move"] + s["train"] + s["hire"] == 120

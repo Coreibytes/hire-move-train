@@ -14,6 +14,7 @@ Files written (TechWolf format unless marked):
   bank_settings.json (what the HR lead types in)
 """
 from __future__ import annotations
+import shutil
 import csv, json, os, random, datetime as dt
 
 TS = "20261214_120000"
@@ -102,8 +103,8 @@ COURSES_BY_JOB = {  # courses people in each job tend to have finished, with pro
 SETTINGS = {
     "bank": BANK, "target_job_id": "J012", "seats": 120, "months": 18, "place": "New York-Newark-Jersey City metro area",
     "licence_required": ["Series 7", "Series 66"], "licence_study_weeks": 12,
-    "cost_external_hire_usd": 45000, "cost_training_per_person_usd": 9000, "near_depth": 10, "ready_min": 8, "release_cap_pct": 25, "study_hours_per_week": 5,
-    "note": "Costs and the two settings are what the bank's HR lead types in. They are invented for this sample."
+    "cost_external_hire_usd": 45000, "cost_training_per_person_usd": 9000, "cost_backfill_per_seat_usd": 2500, "near_depth": 10, "ready_min": 8, "release_cap_pct": 25, "study_hours_per_week": 5,
+    "note": "Costs and the two settings are what the bank's HR lead types in. They are invented for this sample. The backfill cost is an optional per-seat allowance for refilling a vacated seat internally."
 }
 
 
@@ -187,6 +188,12 @@ def generate(out_dir: str, seed: int = 31):
     write("course_activity_tags.csv", [{"course_id": a, "dwa_id": b, "quote": c, "approved_by": "reviewer (sample)"} for a, b, c in COURSE_TAGS], ["course_id", "dwa_id", "quote", "approved_by"])
     with open(os.path.join(out_dir, "bank_settings.json"), "w", encoding="utf-8") as f:
         json.dump(SETTINGS, f, indent=2)
+    # The reviewer's link table is a person's decision, not generated: carry the checked-in one into any new drop.
+    keep = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "sample_bank")
+    for fn in ("job_links_reviewed.csv", "job_link_suggestions.json"):
+        src, dst = os.path.join(keep, fn), os.path.join(out_dir, fn)
+        if os.path.exists(src) and os.path.abspath(src) != os.path.abspath(dst):
+            shutil.copyfile(src, dst)
     return {"employees": len(employees), "history": len(history), "learning": len(learning), "certs": len(certs), "requisitions": len(reqs)}
 
 

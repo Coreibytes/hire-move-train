@@ -60,6 +60,33 @@
     return val;
   }
 
+  // One display rounding rule, shared with hmt/decision.py: one decimal, halves round up.
+  const r1 = (x) => Math.floor(x * 10 + 0.5) / 10;
+
+  // Deterministic min-cost maximum flow by successive shortest paths (Bellman-Ford, fixed edge order). Same steps as _min_cost_max_flow in hmt/decision.py.
+  function minCostMaxFlow(nNodes, edges) {
+    const graph = Array.from({ length: nNodes }, () => []); const arcs = [];
+    for (const [u, v, cap, cost] of edges) { graph[u].push(arcs.length); arcs.push([v, cap, cost]); graph[v].push(arcs.length); arcs.push([u, 0, -cost]); }
+    const source = 0, sink = nNodes - 1;
+    for (;;) {
+      const dist = new Array(nNodes).fill(null), prev = new Array(nNodes).fill(null); dist[source] = 0;
+      for (let it = 0; it < nNodes; it++) {
+        let changed = false;
+        for (let u = 0; u < nNodes; u++) {
+          if (dist[u] === null) continue;
+          for (const a of graph[u]) { const [to, cap, cost] = arcs[a]; if (cap > 0 && (dist[to] === null || dist[u] + cost < dist[to])) { dist[to] = dist[u] + cost; prev[to] = a; changed = true; } }
+        }
+        if (!changed) break;
+      }
+      if (dist[sink] === null) break;
+      let push = null, v = sink;
+      while (v !== source) { const a = prev[v]; push = push === null ? arcs[a][1] : Math.min(push, arcs[a][1]); v = arcs[a ^ 1][0]; }
+      v = sink;
+      while (v !== source) { const a = prev[v]; arcs[a][1] -= push; arcs[a ^ 1][1] += push; v = arcs[a ^ 1][0]; }
+    }
+    return edges.map((_, i) => arcs[2 * i + 1][1]);
+  }
+
   function decide(data, overrides, links) {
     const P = prepare(data, links);
     const s = Object.assign({}, data.settings, overrides || {});
@@ -97,25 +124,25 @@
       const path = pathCache.get(key);
       if (path === null) { groups.too_far.push({ employee_id: p.employee_id, job_id: p.job_id, why: "not ready even after the catalogue's courses" }); continue; }
       const [ids, hours, covered] = path;
-      const weeks = hours / studyHpw + (p.licence_ok ? 0 : licenceWeeks);
-      if (weeks <= weeksAvailable) {
-        groups.train.push({ employee_id: p.employee_id, job_id: p.job_id, near_index: p.near_index, ready: p.ready_exact, ready_after: p.ready_exact + covered, courses: ids, hours: Math.round(hours * 10) / 10, weeks: Math.round(weeks * 10) / 10, needs_licence: !p.licence_ok });
+      const weeks = hours / studyHpw + (p.licence_ok ? 0 : licenceWeeks); // exact; rounded only for display
+      if (weeks <= weeksAvailable + 1e-9) {
+        groups.train.push({ employee_id: p.employee_id, job_id: p.job_id, near_index: p.near_index, ready: p.ready_exact, ready_after: p.ready_exact + covered, courses: ids, hours: r1(hours), weeks: r1(weeks), weeks_exact: weeks, needs_licence: !p.licence_ok });
       } else {
         groups.too_far.push({ employee_id: p.employee_id, job_id: p.job_id, why: `${Math.round(weeks)} weeks to ready, deadline ${Math.round(weeksAvailable)}` });
       }
     }
-    groups.train.sort((a, b) => a.weeks - b.weeks || (a.employee_id < b.employee_id ? -1 : 1));
+    groups.train.sort((a, b) => a.weeks_exact - b.weeks_exact || (a.employee_id < b.employee_id ? -1 : 1));
     groups.move_now.sort((a, b) => a.near_index - b.near_index || b.ready - a.ready || (a.employee_id < b.employee_id ? -1 : 1));
 
     const hiresByDeadline = Math.floor(pace * months + 0.5);
     const hiresHistory = Math.floor(paceHistory * months + 0.5);
     const doNothingGap = Math.max(0, seats - hiresHistory);
-    const cap = {}; for (const [jid, j] of Object.entries(data.jobs)) cap[jid] = Math.floor(j.headcount * releaseCap);
-    const taken = {};
-    const take = (rows, limit) => { const out = []; for (const x of rows) { if (out.length >= limit) break; if ((taken[x.job_id] || 0) < (cap[x.job_id] || 0)) { taken[x.job_id] = (taken[x.job_id] || 0) + 1; out.push(x); } } return out; };
+    const cap = {}; for (const [jid, j] of Object.entries(data.jobs)) cap[jid] = Math.floor(j.headcount * releaseCap + 1e-9);
+    const taken = {}; const held = { cap: 0 };
+    const take = (rows, limit) => { const out = []; for (const x of rows) { if (out.length >= limit) break; if ((taken[x.job_id] || 0) < (cap[x.job_id] || 0)) { taken[x.job_id] = (taken[x.job_id] || 0) + 1; out.push(x); } else held.cap++; } return out; };
     const move = take(groups.move_now, seats);
     const train = take(groups.train, Math.max(0, seats - move.length));
-    const cappedOut = groups.move_now.length + groups.train.length - move.length - train.length;
+    const notNeeded = groups.move_now.length + groups.train.length - move.length - train.length - held.cap;
     const hireNeeded = Math.max(0, seats - move.length - train.length);
     const hireFeasible = Math.min(hireNeeded, hiresByDeadline);
     const shortfall = hireNeeded - hireFeasible;
@@ -123,33 +150,35 @@
 
     const vacated = {}; for (const x of move.concat(train)) vacated[x.job_id] = (vacated[x.job_id] || 0) + 1;
     const movedIds = new Set(move.concat(train).map(x => x.employee_id));
-    const allocatedIds = new Set();
+    const pools = {};
+    for (const p of P.people.slice().sort((a, b) => a.employee_id < b.employee_id ? -1 : 1)) { if (p.in_seat || movedIds.has(p.employee_id)) continue; (pools[p.job_id] = pools[p.job_id] || []).push(p.employee_id); }
+    const rank = (src, dst) => { const idx = (data.related_index[P.code[src]] || {})[P.code[dst]]; return (src !== dst && idx !== undefined && idx <= nearDepth) ? idx : null; };
+    const srcs = Object.keys(pools).filter(j => data.jobs[j]).sort(), dsts = Object.keys(vacated).sort();
+    const supply = {}; for (const j of srcs) supply[j] = Math.max(0, Math.min(pools[j].length, (cap[j] || 0) - (taken[j] || 0)));
+    const nNodes = 2 + srcs.length + dsts.length;
+    const edges = srcs.map((j, i) => [0, 1 + i, supply[j], 0]); const pairEdges = [];
+    srcs.forEach((j, i) => dsts.forEach((d, k) => { const r = rank(j, d); if (r !== null && supply[j] > 0) { pairEdges.push([j, d, edges.length]); edges.push([1 + i, 1 + srcs.length + k, supply[j], r]); } }));
+    dsts.forEach((d, k) => edges.push([1 + srcs.length + k, nNodes - 1, vacated[d], 0]));
+    const flow = minCostMaxFlow(nNodes, edges);
+    const given = {}; for (const [j, d, e] of pairEdges) if (flow[e]) given[j + '|' + d] = flow[e];
+    const cursor = {}; for (const j of srcs) cursor[j] = 0;
+    const chosenBy = {}; for (const d of dsts) chosenBy[d] = [];
+    for (const j of srcs) for (const d of dsts) for (let q = 0; q < (given[j + '|' + d] || 0); q++) chosenBy[d].push([j, pools[j][cursor[j]++]]);
     const backfill = [];
-    for (const [jid, n] of Object.entries(vacated).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) {
-      const vcode = P.code[jid]; const cands = [];
-      for (const p of P.people) {
-        if (movedIds.has(p.employee_id) || p.in_seat || p.job_id === jid) continue;
-        const idx = (data.related_index[P.code[p.job_id]] || {})[vcode];
-        if (idx !== undefined && idx <= nearDepth) cands.push([idx, p.employee_id, p.job_id]);
-      }
-      cands.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
-      const free = cands.filter(c => !allocatedIds.has(c[1]));
-      const room = free.filter(c => (taken[c[2]] || 0) < (cap[c[2]] || 0));
-      const chosen = [];
-      for (const c of free) {
-        if (chosen.length >= n) break;
-        if ((taken[c[2]] || 0) < (cap[c[2]] || 0)) { taken[c[2]] = (taken[c[2]] || 0) + 1; allocatedIds.add(c[1]); chosen.push(c); }
-      }
-      const byJob = {}; for (const c of chosen) byJob[c[2]] = (byJob[c[2]] || 0) + 1;
-      backfill.push({ job_id: jid, title: data.jobs[jid].title, seats_left: n, candidates: cands.length, available: room.length, allocated: chosen.length, unfilled: n - chosen.length, ids: chosen.map(c => c[1]),
+    for (const jid of dsts.slice().sort((a, b) => vacated[b] - vacated[a] || (a < b ? -1 : 1))) {
+      const n = vacated[jid];
+      const cands = srcs.filter(j => rank(j, jid) !== null).reduce((t, j) => t + pools[j].length, 0);
+      const room = srcs.filter(j => rank(j, jid) !== null).reduce((t, j) => t + supply[j], 0);
+      const chosen = chosenBy[jid]; const byJob = {}; for (const [j] of chosen) byJob[j] = (byJob[j] || 0) + 1;
+      backfill.push({ job_id: jid, title: data.jobs[jid].title, seats_left: n, candidates: cands, available: room, allocated: chosen.length, unfilled: n - chosen.length, ids: chosen.map(c => c[1]),
         from: Object.entries(byJob).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k, v]) => ({ job_id: k, title: data.jobs[k].title, people: v })) });
     }
     const vacatedTotal = Object.values(vacated).reduce((a, b) => a + b, 0);
     const backfillAllocated = backfill.reduce((a, b) => a + b.allocated, 0);
     const backfillUnfilled = vacatedTotal - backfillAllocated;
 
-    const trainWeeks = train.length ? Math.max(...train.map(x => x.weeks)) : 0;
-    const trainHours = Math.round(train.reduce((a, x) => a + x.hours, 0) * 10) / 10;
+    const trainWeeks = train.length ? Math.max(...train.map(x => x.weeks_exact)) : 0;
+    const trainHours = r1(train.reduce((a, x) => a + x.hours, 0));
     const cost = { move: 0, train: Math.round(train.length * trainCost), hire: Math.round(hireFeasible * hireCost) };
     cost.total = cost.train + cost.hire; cost.filled_seats = filled;
     cost.per_filled_seat = filled ? Math.round(cost.total / filled) : 0;
@@ -172,8 +201,8 @@
       settings: s, answer: { move: move.length, train: train.length, hire: hireFeasible, shortfall }, sentence,
       do_nothing: { hires_at_past_pace: hiresHistory, gap: doNothingGap, pace_history: paceHistory, pace_per_month: pace, pace_assumed: paceAssumed, hires_by_deadline: hiresByDeadline },
       groups: { in_seat: groups.in_seat.length, move_now: groups.move_now.length, train: groups.train.length, too_far: groups.too_far.length }, group_rows: groups,
-      plan: { move, train }, release_cap: { pct: releaseCap * 100, per_job: cap, candidates_held_back: Math.max(0, cappedOut) },
-      time: { longest_training_weeks: Math.round(trainWeeks * 10) / 10, weeks_available: Math.round(weeksAvailable * 10) / 10, avg_days_to_fill: data.pace.avg_days_to_fill, course_hours_total: trainHours },
+      plan: { move, train }, release_cap: { pct: releaseCap * 100, per_job: cap, candidates_held_back: held.cap, unselected_demand_met: Math.max(0, notNeeded) },
+      time: { longest_training_weeks: r1(trainWeeks), weeks_available: r1(weeksAvailable), avg_days_to_fill: data.pace.avg_days_to_fill, course_hours_total: trainHours },
       cost, backfill, backfill_summary: { vacated: vacatedTotal, allocated: backfillAllocated, unfilled: backfillUnfilled, jobs: Object.keys(vacated).length },
       narrative: { refill, pace: paceLine },
       flags: [
@@ -198,35 +227,44 @@
     return out;
   }
 
+  const MAX_PACE = BOUNDS.hires_per_month[1];
   function paceToFill(data, o) {
     const r = decide(data, o);
     if (r.answer.shortfall === 0) return r;
     const months = Math.trunc(r.settings.months); const need = r.answer.hire + r.answer.shortfall;
     let pace = Math.ceil(need / months * 100) / 100;
+    if (pace > MAX_PACE) return { infeasible: { required_hires_per_month: pace, allowed_max: MAX_PACE, remaining_gap: decide(data, Object.assign({}, o, { hires_per_month: MAX_PACE })).answer.shortfall, settings: r.settings } };
     const o2 = Object.assign({}, o, { hires_per_month: pace });
     let r2 = decide(data, o2);
     while (r2.answer.shortfall > 0) { pace = Math.round((pace + 0.01) * 100) / 100; o2.hires_per_month = pace; r2 = decide(data, o2); }
     return r2;
   }
-  const row = (name, why, r) => ({ name, why, release_cap_pct: r.settings.release_cap_pct === undefined ? 25 : r.settings.release_cap_pct, hires_per_month: r.do_nothing.pace_per_month,
-    pace_assumed: r.do_nothing.pace_assumed, move: r.answer.move, train: r.answer.train, hire: r.answer.hire, shortfall: r.answer.shortfall,
-    vacated: r.backfill_summary.vacated, backfill_unfilled: r.backfill_summary.unfilled, cost_total: r.cost.total, cost_with_backfill: r.cost.total_with_backfill,
-    longest_training_weeks: r.time.longest_training_weeks });
+  const row = (name, why, r, bankCap) => {
+    if (r.infeasible) { const i = r.infeasible; return { name, why, feasible: false, release_cap_pct: i.settings.release_cap_pct === undefined ? 25 : i.settings.release_cap_pct, required_hires_per_month: i.required_hires_per_month, allowed_max: i.allowed_max, remaining_gap: i.remaining_gap }; }
+    const cap = r.settings.release_cap_pct === undefined ? 25 : r.settings.release_cap_pct;
+    return { name, why, feasible: true, release_cap_pct: cap, policy_exception: bankCap !== undefined && cap !== bankCap, hires_per_month: r.do_nothing.pace_per_month,
+      pace_assumed: r.do_nothing.pace_assumed, move: r.answer.move, train: r.answer.train, hire: r.answer.hire, shortfall: r.answer.shortfall,
+      vacated: r.backfill_summary.vacated, backfill_unfilled: r.backfill_summary.unfilled, cost_total: r.cost.total, cost_with_backfill: r.cost.total_with_backfill,
+      longest_training_weeks: r.time.longest_training_weeks };
+  };
 
   function scenarios(data, overrides) {
-    const out = [row('Current settings', 'What the page shows now.', decide(data, overrides))];
+    const bankCap = data.settings.release_cap_pct;
+    const out = [row('Current settings', 'What the page shows now.', decide(data, overrides), bankCap)];
     const base = Object.assign({}, overrides || {}); delete base.hires_per_month; // alternatives start from the bank's past pace
-    base.release_cap_pct = data.settings.release_cap_pct; // and the bank's own cap, whatever the page currently shows
-    out.push(row('Balanced', "Keep the bank's release cap; raise hiring only as far as needed to fill the rest.", paceToFill(data, base)));
+    base.release_cap_pct = bankCap; // and the bank's own cap, whatever the page currently shows
+    out.push(row('Balanced', "Keep the bank's release cap; plan the hiring rate that fills the seats training cannot.", paceToFill(data, base), bankCap));
     let best = null;
     for (let cap = 0; cap <= 100; cap += 5) {
       const r = paceToFill(data, Object.assign({}, base, { release_cap_pct: cap }));
+      if (r.infeasible) continue;
       const key = [r.cost.total_with_backfill, r.backfill_summary.vacated, cap];
       const less = best === null || key[0] < best[0][0] || (key[0] === best[0][0] && (key[1] < best[0][1] || (key[1] === best[0][1] && key[2] < best[0][2])));
       if (less) best = [key, r];
     }
-    out.push(row('Lowest total cost', 'Search the release cap from 0% to 100%; raise hiring only where training cannot fill; cheapest once every vacated seat is also restored (internally at the allowance, otherwise hired outside).', best[1]));
-    out.push(row('Lowest disruption', 'Nobody moves; hire every seat, at whatever pace that takes.', paceToFill(data, Object.assign({}, base, { release_cap_pct: 0 }))));
+    const why = 'Tests the release cap from 0% to 100% in 5-point steps and prices the first round of replacements: internal at the allowance, the rest hired outside. Any cap other than the bank\'s is a policy exception.';
+    out.push(row('Lowest first-round estimate', why, best ? best[1] : paceToFill(data, base), bankCap));
+    out.push(row('Lowest disruption', 'Nobody moves; hire every seat at the planned rate that takes.', paceToFill(data, Object.assign({}, base, { release_cap_pct: 0 })), bankCap));
     return out;
   }
 

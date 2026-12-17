@@ -3,11 +3,15 @@ browser when a setting changes. Also writes the default run for the parity test 
 from __future__ import annotations
 import json, os, sys
 from . import context, decision, door_check, onet, link_impact
+from .pipeline import DeliveryRejected
 
 HERE = os.path.dirname(os.path.dirname(__file__))
 
 
 def build_data(folder: str) -> dict:
+    good = door_check.check_delivery(folder)  # validate the real input folder before any calculation
+    if not good["passed"]:
+        raise DeliveryRejected(good["findings"])
     ctx = context.build(folder)
     rel = onet.related()
     ctx["related_index"] = {c: {x["code"]: x["index"] for x in v} for c, v in rel.items()}
@@ -18,7 +22,6 @@ def build_data(folder: str) -> dict:
     impact = link_impact.compute(folder, sugg0)
     top = max(impact, key=lambda r: r["max_people_moved"])
     zero = sum(1 for r in impact if r["max_people_moved"] == 0)
-    good = door_check.check_delivery(folder)
     bad = door_check.check_delivery(os.path.join(HERE, "data", "sample_bank_broken"))
     sugg = json.load(open(os.path.join(folder, "job_link_suggestions.json"), encoding="utf-8"))["suggestions"]
     score = json.load(open(os.path.join(HERE, "site", "score_test.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "site", "score_test.json")) else None
@@ -65,8 +68,17 @@ def build_data(folder: str) -> dict:
 
 if __name__ == "__main__":
     folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "data", "sample_bank")
-    data = build_data(folder)
-    os.makedirs(os.path.join(HERE, "site"), exist_ok=True)
-    with open(os.path.join(HERE, "site", "data.json"), "w", encoding="utf-8") as f:
+    try:
+        data = build_data(folder)
+    except DeliveryRejected as e:
+        print(f"REJECTED: {folder} failed the door check. Nothing was calculated and no output was written.", file=sys.stderr)
+        for f in e.findings:
+            print(f"  {f['file']} row {f['row'] if f['row'] is not None else '-'} [{f['rule']}] {f['message']} -> {f['action']}", file=sys.stderr)
+        sys.exit(1)
+    out = os.path.join(HERE, "site", "data.json")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    tmp = out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=0)
-    print(data["python_run"]["sentence"], "| people", len(data["people"]), "| bytes", os.path.getsize(os.path.join(HERE, "site", "data.json")))
+    os.replace(tmp, out)  # outputs appear only after a full successful build
+    print(data["python_run"]["sentence"], "| people", len(data["people"]), "| bytes", os.path.getsize(out))
